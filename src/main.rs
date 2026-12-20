@@ -10,9 +10,9 @@ async fn main() {
         centre.y = screen_height() / 2.0;
 
         draw_hex_grid(
-            Vec2::new(100.0, 100.0),
-            Vec2::new(200.0, 200.0),
-            20.0,
+            Vec2::new(0.0, 0.0),
+            Vec2::new(screen_width(), screen_height()),
+            40.0,
             5.0,
             RED,
             BLACK,
