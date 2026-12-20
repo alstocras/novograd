@@ -39,3 +39,14 @@ pub fn draw_hex_grid(
         hexes_travelled_on_x += 1;
     }
 }
+
+pub struct AxialCoord {
+    q: u32,
+    r: u32,
+}
+
+impl AxialCoord {
+    pub fn new(q: u32, r: u32) -> Self {
+        Self { q, r }
+    }
+}

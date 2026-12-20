@@ -2,8 +2,18 @@ mod hex_utils;
 use hex_utils::*;
 use macroquad::prelude::*;
 
+struct Player {
+    position: AxialCoord,
+    colour: Color,
+}
+
 #[macroquad::main("Novograd")]
 async fn main() {
+    let mainPlayer: Player = Player {
+        position: AxialCoord::new(0, 0),
+        colour: RED,
+    };
+
     loop {
         draw_hex_grid(
             Vec2::new(0.0, 0.0),
