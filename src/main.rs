@@ -9,7 +9,14 @@ async fn main() {
         centre.x = screen_width() / 2.0;
         centre.y = screen_height() / 2.0;
 
-        draw_hexagon(centre.x, centre.y, 40.0, 5.0, false, RED, BLACK);
+        draw_hex_grid(
+            Vec2::new(100.0, 100.0),
+            Vec2::new(200.0, 200.0),
+            20.0,
+            5.0,
+            RED,
+            BLACK,
+        );
 
         next_frame().await
     }
