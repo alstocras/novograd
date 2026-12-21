@@ -22,6 +22,7 @@ jobs:
         with:
           fetch-depth: 0
       - run: |
+            cargo install --bin cargo-set-version
             echo "tagging commit..."
             latestTag=$(git tag --sort=-v:refname | head -n 1);
             version=${latestTag#v};
@@ -39,6 +40,9 @@ jobs:
               patch=$((patch + 1));
             fi
 
+            newTag="$release.$feature.$patch";
             newVersionTag="v$release.$feature.$patch";
+            cargo set-version $newTag;
+            cargo update --workspace --offline;
             git tag $newVersionTag;
             git push origin $newVersionTag;
