@@ -22,7 +22,7 @@ jobs:
         with:
           fetch-depth: 0
       - run: |
-            cargo install --bin cargo-set-version
+            cargo install cargo-edit --bin cargo-set-version
             echo "tagging commit..."
             latestTag=$(git tag --sort=-v:refname | head -n 1);
             version=${latestTag#v};
