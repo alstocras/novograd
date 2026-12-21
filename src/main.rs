@@ -17,7 +17,7 @@ async fn main() {
     };
     let hex_size: f32 = 40.0;
     let grid_start: Vec2 = Vec2::new(50.0, 50.0);
-    let grid_end: Vec2 = Vec2::new(250.0, 250.0);
+    let grid_end: Vec2 = Vec2::new(400.0, 400.0);
     let mut active_unit_action: Action = Action::Idle;
 
     loop {
