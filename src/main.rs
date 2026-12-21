@@ -1,23 +1,36 @@
 mod hex_utils;
+mod pathfinding;
 mod types;
 use hex_utils::*;
 use macroquad::prelude::*;
+use pathfinding::*;
 use std::collections::*;
 use types::*;
 
-struct Unit {
-    position: AxialCoord,
-}
-
 #[macroquad::main("Novograd")]
 async fn main() {
-    let mut map: HashMap<TileOccupant, AxialCoord> = HashMap::new();
+    // maps
+    let mut occupant_map: HashMap<AxialCoord, TileOccupant> = HashMap::new();
+    let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
+
+    // testing stuff
     let mut test_player: Unit = Unit {
         position: AxialCoord::new(0, 0),
+        movement_points: 1.0,
+        state: UnitState::Idle,
+        target_hex_if_moving: None,
     };
+
+    // building the map
+    terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
+    terrain_map.insert(AxialCoord::new(3, 3), i16::MAX as i32); // water (impassable)
+
+    // hex related inits
     let hex_size: f32 = 40.0;
     let grid_start: Vec2 = Vec2::new(50.0, 50.0);
     let grid_end: Vec2 = Vec2::new(400.0, 400.0);
+
+    // states
     let mut active_unit_action: Action = Action::Idle;
 
     loop {
@@ -32,15 +45,41 @@ async fn main() {
         if is_mouse_button_pressed(MouseButton::Left) && active_unit_action == Action::MoveUnit {
             let (x, y) = mouse_position();
             println!("goto click at {x}, {y}");
-            let clicked_hex =
-                AxialCoord::pixel_to_axial(Vec2::new(x - grid_start.x, y - grid_start.y), hex_size);
+            let clicked_hex = AxialCoord::pixel_to_axial(
+                Vec2::new(
+                    x.clamp(grid_start.x, grid_end.x) - grid_start.x,
+                    y.clamp(grid_start.y, grid_end.y) - grid_start.y,
+                ),
+                hex_size,
+            );
             println!("clicked on hex: {:?}", clicked_hex);
-            test_player.position = clicked_hex;
+            test_player.state = UnitState::Moving;
+            test_player.target_hex_if_moving = Some(clicked_hex);
+        }
+
+        if test_player.state == UnitState::Moving {
+            if test_player.position != test_player.target_hex_if_moving.unwrap() {
+                find_path_and_move(
+                    test_player.target_hex_if_moving.unwrap(),
+                    &terrain_map,
+                    &mut test_player,
+                );
+            }
         }
 
         // drawing
-        map.insert(TileOccupant::Unit, test_player.position);
-        draw_hex_grid(grid_start, grid_end, hex_size, 3.0, BLACK, WHITE, &map);
+        occupant_map.insert(test_player.position, TileOccupant::Unit);
+        draw_hex_grid(
+            grid_start,
+            grid_end,
+            hex_size,
+            3.0,
+            BLACK,
+            WHITE,
+            &occupant_map,
+            &terrain_map,
+        );
+        occupant_map.remove(&test_player.position);
 
         next_frame().await
     }
