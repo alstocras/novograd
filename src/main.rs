@@ -34,6 +34,7 @@ async fn main() {
             println!("goto click at {x}, {y}");
             let clicked_hex = AxialCoord::pixel_to_axial(Vec2::new(x, y), hex_size);
             println!("clicked on hex: {:?}", clicked_hex);
+            test_player.position = clicked_hex;
         }
 
         // drawing

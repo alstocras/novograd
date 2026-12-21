@@ -46,8 +46,8 @@ pub fn draw_hex_grid(
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
         match occupant {
             TileOccupant::Unit => draw_hexagon(
-                draw_coordinate.x + grid_start_pos.x,
-                draw_coordinate.y + grid_start_pos.y,
+                draw_coordinate.x,
+                draw_coordinate.y,
                 hex_size,
                 hex_border,
                 false,
