@@ -47,6 +47,7 @@ pub fn draw_hex_grid(
     // terrain
     for (coordinate, terrain_cost) in terrain_map.iter() {
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
+        const secret_fake_i32_max: i32 = i16::MAX as i32;
         match terrain_cost {
             2 => draw_hexagon(
                 // mountains
@@ -58,7 +59,7 @@ pub fn draw_hex_grid(
                 WHITE,
                 GRAY,
             ),
-            &i32::MAX => draw_hexagon(
+            &secret_fake_i32_max => draw_hexagon(
                 // water
                 draw_coordinate.x + grid_start_pos.x,
                 draw_coordinate.y + grid_start_pos.y,

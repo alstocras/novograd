@@ -21,7 +21,7 @@ async fn main() {
 
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
-    terrain_map.insert(AxialCoord::new(3, 3), i32::MAX); // water (impassable)
+    terrain_map.insert(AxialCoord::new(3, 3), i16::MAX as i32); // water (impassable)
 
     // hex related inits
     let hex_size: f32 = 40.0;
