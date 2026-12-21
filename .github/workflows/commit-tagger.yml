@@ -44,5 +44,10 @@ jobs:
             newVersionTag="v$release.$feature.$patch";
             cargo set-version $newTag;
             cargo update --workspace --offline;
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@https://github.com"
+            git add Cargo.toml Cargo.lock
+            git diff --cached --quiet || git commit -m "cargo version update"
+            git push
             git tag $newVersionTag;
             git push origin $newVersionTag;
