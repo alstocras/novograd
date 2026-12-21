@@ -24,7 +24,7 @@ async fn main() {
         if is_mouse_button_pressed(MouseButton::Left) {
             let (x, y) = mouse_position();
             println!("goto click at {x}, {y}");
-            let clicked_hex = AxialCoord::pixel_to_axial(Vec2::new(x, y), hex_size, grid_start);
+            let clicked_hex = AxialCoord::pixel_to_axial(Vec2::new(x, y), hex_size);
             println!("clicked on hex: {:?}", clicked_hex);
         }
 
