@@ -16,4 +16,12 @@ pub enum Action {
 pub struct Unit {
     pub position: AxialCoord,
     pub movement_points: f32,
+    pub state: UnitState,
+    pub target_hex_if_moving: Option<AxialCoord>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum UnitState {
+    Idle,
+    Moving,
 }

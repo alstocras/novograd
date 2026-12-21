@@ -17,6 +17,8 @@ async fn main() {
     let mut test_player: Unit = Unit {
         position: AxialCoord::new(0, 0),
         movement_points: 1.0,
+        state: UnitState::Idle,
+        target_hex_if_moving: None,
     };
 
     // building the map
@@ -51,7 +53,18 @@ async fn main() {
                 hex_size,
             );
             println!("clicked on hex: {:?}", clicked_hex);
-            find_path_and_move(clicked_hex, &terrain_map, &mut test_player);
+            test_player.state = UnitState::Moving;
+            test_player.target_hex_if_moving = Some(clicked_hex);
+        }
+
+        if test_player.state == UnitState::Moving {
+            if test_player.position != test_player.target_hex_if_moving.unwrap() {
+                find_path_and_move(
+                    test_player.target_hex_if_moving.unwrap(),
+                    &terrain_map,
+                    &mut test_player,
+                );
+            }
         }
 
         // drawing
