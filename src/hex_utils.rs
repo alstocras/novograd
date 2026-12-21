@@ -30,15 +30,15 @@ pub fn draw_hex_grid(
             draw_hexagon(
                 hex_centre.x,
                 hex_centre.y + y_offset,
-                hex_size,
+                hex_size - hex_border,
                 hex_border,
                 false,
-                outer_colour,
                 inner_colour,
+                outer_colour,
             );
-            hex_centre.y += (3.0_f32).sqrt() * hex_size + hex_border;
+            hex_centre.y += (3.0_f32).sqrt() * hex_size;
         }
-        hex_centre.x += 1.5 * hex_size + hex_border;
+        hex_centre.x += 1.5 * hex_size;
         hexes_travelled_on_x += 1;
     }
     for (occupant, coordinate) in object_map.iter() {
@@ -47,8 +47,8 @@ pub fn draw_hex_grid(
             TileOccupant::Unit => draw_hexagon(
                 draw_coordinate.x + grid_start_pos.x,
                 draw_coordinate.y + grid_start_pos.y,
-                hex_size,
-                hex_border,
+                hex_size - hex_border,
+                0.0,
                 false,
                 WHITE,
                 RED,
@@ -105,8 +105,8 @@ impl AxialCoord {
             ((3.0_f32).sqrt() * axial.q as f32) / 2.0 + (3.0_f32).sqrt() * axial.r as f32;
 
         // scaling
-        cart_x *= hex_size + 2.5;
-        cart_y *= hex_size + 2.5;
+        cart_x *= hex_size;
+        cart_y *= hex_size;
 
         Vec2::new(cart_x, cart_y)
     }

@@ -40,7 +40,7 @@ async fn main() {
 
         // drawing
         map.insert(TileOccupant::Unit, test_player.position);
-        draw_hex_grid(grid_start, grid_end, hex_size, 5.0, BLACK, WHITE, &map);
+        draw_hex_grid(grid_start, grid_end, hex_size, 3.0, BLACK, WHITE, &map);
 
         next_frame().await
     }
