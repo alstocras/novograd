@@ -32,14 +32,15 @@ async fn main() {
         if is_mouse_button_pressed(MouseButton::Left) && active_unit_action == Action::MoveUnit {
             let (x, y) = mouse_position();
             println!("goto click at {x}, {y}");
-            let clicked_hex = AxialCoord::pixel_to_axial(Vec2::new(x, y), hex_size);
+            let clicked_hex =
+                AxialCoord::pixel_to_axial(Vec2::new(x - grid_start.x, y - grid_start.y), hex_size);
             println!("clicked on hex: {:?}", clicked_hex);
             test_player.position = clicked_hex;
         }
 
         // drawing
         map.insert(TileOccupant::Unit, test_player.position);
-        draw_hex_grid(grid_start, grid_end, hex_size, 5.0, WHITE, BLACK, &map);
+        draw_hex_grid(grid_start, grid_end, hex_size, 5.0, BLACK, WHITE, &map);
 
         next_frame().await
     }

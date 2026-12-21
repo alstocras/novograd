@@ -33,12 +33,11 @@ pub fn draw_hex_grid(
                 hex_size,
                 hex_border,
                 false,
-                inner_colour,
                 outer_colour,
+                inner_colour,
             );
             hex_centre.y += (3.0_f32).sqrt() * hex_size + hex_border;
         }
-        y_offset += y_offset;
         hex_centre.x += 1.5 * hex_size + hex_border;
         hexes_travelled_on_x += 1;
     }
@@ -46,12 +45,12 @@ pub fn draw_hex_grid(
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
         match occupant {
             TileOccupant::Unit => draw_hexagon(
-                draw_coordinate.x,
-                draw_coordinate.y,
+                draw_coordinate.x + grid_start_pos.x,
+                draw_coordinate.y + grid_start_pos.y,
                 hex_size,
                 hex_border,
                 false,
-                RED,
+                WHITE,
                 RED,
             ),
         }
