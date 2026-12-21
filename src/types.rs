@@ -4,3 +4,9 @@ use macroquad::prelude::*;
 pub enum TileOccupant {
     Unit,
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Action {
+    Idle,
+    MoveUnit,
+}
