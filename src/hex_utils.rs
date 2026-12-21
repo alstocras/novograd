@@ -43,7 +43,7 @@ pub fn draw_hex_grid(
         hexes_travelled_on_x += 1;
     }
     for (occupant, coordinate) in object_map.iter() {
-        let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
+        let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size, grid_start_pos);
         match occupant {
             TileOccupant::Unit => draw_hexagon(
                 draw_coordinate.x + grid_start_pos.x,
@@ -100,10 +100,11 @@ impl AxialCoord {
         AxialCoord { q, r }
     }
 
-    pub fn axial_to_pixel(axial: &AxialCoord, hex_size: f32) -> Vec2 {
-        let mut cart_x = 1.5 * axial.q as f32;
-        let mut cart_y =
-            ((3.0_f32).sqrt() * axial.q as f32) / 2.0 + (3.0_f32).sqrt() * axial.r as f32;
+    pub fn axial_to_pixel(axial: &AxialCoord, hex_size: f32, grid_start_pos: Vec2) -> Vec2 {
+        let mut cart_x = 1.5 * axial.q as f32 - grid_start_pos.x;
+        let mut cart_y = ((3.0_f32).sqrt() * axial.q as f32) / 2.0
+            + (3.0_f32).sqrt() * axial.r as f32
+            - grid_start_pos.y;
 
         // scaling
         cart_x *= hex_size;
@@ -112,10 +113,10 @@ impl AxialCoord {
         Vec2::new(cart_x, cart_y)
     }
 
-    pub fn pixel_to_axial(pixel: Vec2, hex_size: f32) -> AxialCoord {
+    pub fn pixel_to_axial(pixel: Vec2, hex_size: f32, grid_start_pos: Vec2) -> AxialCoord {
         // undo scaling
-        let cart_x = pixel.x / hex_size;
-        let cart_y = pixel.y / hex_size;
+        let cart_x = pixel.x / hex_size + grid_start_pos.x;
+        let cart_y = pixel.y / hex_size + grid_start_pos.y;
 
         // convert to hex
         let q = 2.0 / 3.0 * cart_x;
