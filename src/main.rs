@@ -1,15 +1,17 @@
 mod hex_utils;
+mod pathfinding;
 mod types;
 use hex_utils::*;
 use macroquad::prelude::*;
+use pathfinding::*;
 use std::collections::*;
 use types::*;
 
 #[macroquad::main("Novograd")]
 async fn main() {
     // maps
-    let mut occupant_map: HashMap<TileOccupant, AxialCoord> = HashMap::new();
-    let mut terrain_map: HashMap<i32, AxialCoord> = HashMap::new();
+    let mut occupant_map: HashMap<AxialCoord, TileOccupant> = HashMap::new();
+    let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
 
     // testing stuff
     let mut test_player: Unit = Unit {
@@ -18,8 +20,8 @@ async fn main() {
     };
 
     // building the map
-    terrain_map.insert(2, AxialCoord::new(1, 1)); // mountains
-    terrain_map.insert(-1, AxialCoord::new(3, 3)); // water (impassable)
+    terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
+    terrain_map.insert(AxialCoord::new(3, 3), i32::MAX); // water (impassable)
 
     // hex related inits
     let hex_size: f32 = 40.0;
@@ -41,14 +43,19 @@ async fn main() {
         if is_mouse_button_pressed(MouseButton::Left) && active_unit_action == Action::MoveUnit {
             let (x, y) = mouse_position();
             println!("goto click at {x}, {y}");
-            let clicked_hex =
-                AxialCoord::pixel_to_axial(Vec2::new(x - grid_start.x, y - grid_start.y), hex_size);
+            let clicked_hex = AxialCoord::pixel_to_axial(
+                Vec2::new(
+                    x.clamp(grid_start.x, grid_end.x) - grid_start.x,
+                    y.clamp(grid_start.y, grid_end.y) - grid_start.y,
+                ),
+                hex_size,
+            );
             println!("clicked on hex: {:?}", clicked_hex);
             test_player.position = clicked_hex;
         }
 
         // drawing
-        occupant_map.insert(TileOccupant::Unit, test_player.position);
+        occupant_map.insert(test_player.position, TileOccupant::Unit);
         draw_hex_grid(
             grid_start,
             grid_end,
@@ -59,6 +66,7 @@ async fn main() {
             &occupant_map,
             &terrain_map,
         );
+        occupant_map.remove(&test_player.position);
 
         next_frame().await
     }

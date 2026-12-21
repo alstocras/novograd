@@ -10,14 +10,15 @@ pub fn draw_hex_grid(
     hex_border: f32,
     inner_colour: Color,
     outer_colour: Color,
-    object_map: &HashMap<TileOccupant, AxialCoord>,
-    terrain_map: &HashMap<i32, AxialCoord>,
+    object_map: &HashMap<AxialCoord, TileOccupant>,
+    terrain_map: &HashMap<AxialCoord, i32>,
 ) {
     let mut hex_centre: Vec2 = grid_start_pos;
     let mut y_offset: f32 = 0.0;
 
     let mut hexes_travelled_on_x: u32 = 0; // ensures we alternate offsets properly
 
+    // actual grid
     while hex_centre.x < grid_end_pos.x {
         hex_centre.y = grid_start_pos.y;
 
@@ -35,28 +36,16 @@ pub fn draw_hex_grid(
                 hex_border,
                 false,
                 inner_colour,
-                outer_colour,
+                GREEN,
             );
             hex_centre.y += (3.0_f32).sqrt() * hex_size;
         }
         hex_centre.x += 1.5 * hex_size;
         hexes_travelled_on_x += 1;
     }
-    for (occupant, coordinate) in object_map.iter() {
-        let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
-        match occupant {
-            TileOccupant::Unit => draw_hexagon(
-                draw_coordinate.x + grid_start_pos.x,
-                draw_coordinate.y + grid_start_pos.y,
-                hex_size - hex_border,
-                0.0,
-                false,
-                WHITE,
-                RED,
-            ),
-        }
-    }
-    for (terrain_cost, coordinate) in terrain_map.iter() {
+
+    // terrain
+    for (coordinate, terrain_cost) in terrain_map.iter() {
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
         match terrain_cost {
             2 => draw_hexagon(
@@ -69,7 +58,7 @@ pub fn draw_hex_grid(
                 WHITE,
                 GRAY,
             ),
-            -1 => draw_hexagon(
+            &i32::MAX => draw_hexagon(
                 // water
                 draw_coordinate.x + grid_start_pos.x,
                 draw_coordinate.y + grid_start_pos.y,
@@ -88,6 +77,21 @@ pub fn draw_hex_grid(
                 false,
                 WHITE,
                 GREEN,
+            ),
+        }
+    }
+    // units, etc
+    for (coordinate, occupant) in object_map.iter() {
+        let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
+        match occupant {
+            TileOccupant::Unit => draw_hexagon(
+                draw_coordinate.x + grid_start_pos.x,
+                draw_coordinate.y + grid_start_pos.y,
+                hex_size - hex_border,
+                0.0,
+                false,
+                WHITE,
+                RED,
             ),
         }
     }
