@@ -105,8 +105,8 @@ impl AxialCoord {
             ((3.0_f32).sqrt() * axial.q as f32) / 2.0 + (3.0_f32).sqrt() * axial.r as f32;
 
         // scaling
-        cart_x *= hex_size;
-        cart_y *= hex_size;
+        cart_x *= hex_size + 2.5;
+        cart_y *= hex_size + 2.5;
 
         Vec2::new(cart_x, cart_y)
     }
