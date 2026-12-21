@@ -12,14 +12,14 @@ struct Player {
 
 #[macroquad::main("Novograd")]
 async fn main() {
-    let mut map: HashMap<TileOccupant, &AxialCoord> = HashMap::new();
+    let mut map: HashMap<TileOccupant, AxialCoord> = HashMap::new();
     let mut main_player: Player = Player {
         position: AxialCoord::new(0, 0),
         colour: RED,
     };
 
     loop {
-        map.insert(TileOccupant::Player, &main_player.position);
+        map.insert(TileOccupant::Player, main_player.position);
         draw_hex_grid(
             Vec2::new(0.0, 0.0),
             Vec2::new(screen_width(), screen_height()),
@@ -27,6 +27,7 @@ async fn main() {
             5.0,
             WHITE,
             BLACK,
+            &map,
         );
 
         next_frame().await
