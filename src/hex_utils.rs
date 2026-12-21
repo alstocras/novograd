@@ -40,6 +40,7 @@ pub fn draw_hex_grid(
     }
 }
 
+#[derive(PartialEq, Eq, Hash)]
 pub struct AxialCoord {
     q: u32,
     r: u32,
