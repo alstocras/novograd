@@ -4,7 +4,6 @@ use macroquad::prelude::*;
 use std::collections::*;
 
 pub fn find_path_and_move(
-    start_coord: AxialCoord,
     end_coord: AxialCoord,
     terrain: &HashMap<AxialCoord, i32>,
     unit_to_move: &mut Unit,
@@ -42,6 +41,7 @@ pub fn find_path_and_move(
         } else {
             score = largest_diff + 1;
         }
+        println!("tile: {:?} with score: {}", neighbour, score);
         dist_and_coord_cost_map.insert(neighbour, score);
     }
     let mut best_score: i32 = i32::MAX;

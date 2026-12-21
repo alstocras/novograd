@@ -51,7 +51,7 @@ async fn main() {
                 hex_size,
             );
             println!("clicked on hex: {:?}", clicked_hex);
-            test_player.position = clicked_hex;
+            find_path_and_move(clicked_hex, &terrain_map, &mut test_player);
         }
 
         // drawing
