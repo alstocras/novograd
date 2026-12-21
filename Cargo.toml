@@ -1,0 +1,6 @@
+[package]
+name = "novograd"
+version = "0.1.0"
+
+[dependencies]
+macroquad = "0.4.16"
