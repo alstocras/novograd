@@ -9,7 +9,7 @@ struct Player {
 
 #[macroquad::main("Novograd")]
 async fn main() {
-    let mainPlayer: Player = Player {
+    let main_player: Player = Player {
         position: AxialCoord::new(0, 0),
         colour: RED,
     };
