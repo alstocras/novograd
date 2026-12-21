@@ -7,7 +7,6 @@ use types::*;
 
 struct Player {
     position: AxialCoord,
-    colour: Color,
 }
 
 #[macroquad::main("Novograd")]
@@ -15,10 +14,10 @@ async fn main() {
     let mut map: HashMap<TileOccupant, AxialCoord> = HashMap::new();
     let mut main_player: Player = Player {
         position: AxialCoord::new(0, 0),
-        colour: RED,
     };
 
     loop {
+        // drawing
         map.insert(TileOccupant::Player, main_player.position);
         draw_hex_grid(
             Vec2::new(0.0, 0.0),
