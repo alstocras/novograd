@@ -49,4 +49,5 @@ impl AxialCoord {
     pub fn new(q: u32, r: u32) -> Self {
         Self { q, r }
     }
+    pub fn pixel_to_axial(pixel_coord: Vec2) {}
 }
