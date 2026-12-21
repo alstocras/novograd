@@ -11,6 +11,7 @@ pub fn draw_hex_grid(
     inner_colour: Color,
     outer_colour: Color,
     object_map: &HashMap<TileOccupant, AxialCoord>,
+    terrain_map: &HashMap<i32, AxialCoord>,
 ) {
     let mut hex_centre: Vec2 = grid_start_pos;
     let mut y_offset: f32 = 0.0;
@@ -52,6 +53,41 @@ pub fn draw_hex_grid(
                 false,
                 WHITE,
                 RED,
+            ),
+        }
+    }
+    for (terrain_cost, coordinate) in terrain_map.iter() {
+        let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
+        match terrain_cost {
+            2 => draw_hexagon(
+                // mountains
+                draw_coordinate.x + grid_start_pos.x,
+                draw_coordinate.y + grid_start_pos.y,
+                hex_size - hex_border,
+                0.0,
+                false,
+                WHITE,
+                GRAY,
+            ),
+            -1 => draw_hexagon(
+                // water
+                draw_coordinate.x + grid_start_pos.x,
+                draw_coordinate.y + grid_start_pos.y,
+                hex_size - hex_border,
+                0.0,
+                false,
+                WHITE,
+                BLUE,
+            ),
+            _ => draw_hexagon(
+                // everything else (plains)
+                draw_coordinate.x + grid_start_pos.x,
+                draw_coordinate.y + grid_start_pos.y,
+                hex_size - hex_border,
+                0.0,
+                false,
+                WHITE,
+                GREEN,
             ),
         }
     }

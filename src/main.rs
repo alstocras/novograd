@@ -5,19 +5,28 @@ use macroquad::prelude::*;
 use std::collections::*;
 use types::*;
 
-struct Unit {
-    position: AxialCoord,
-}
-
 #[macroquad::main("Novograd")]
 async fn main() {
-    let mut map: HashMap<TileOccupant, AxialCoord> = HashMap::new();
+    // maps
+    let mut occupant_map: HashMap<TileOccupant, AxialCoord> = HashMap::new();
+    let mut terrain_map: HashMap<i32, AxialCoord> = HashMap::new();
+
+    // testing stuff
     let mut test_player: Unit = Unit {
         position: AxialCoord::new(0, 0),
+        movement_points: 1.0,
     };
+
+    // building the map
+    terrain_map.insert(2, AxialCoord::new(1, 1)); // mountains
+    terrain_map.insert(-1, AxialCoord::new(3, 3)); // water (impassable)
+
+    // hex related inits
     let hex_size: f32 = 40.0;
     let grid_start: Vec2 = Vec2::new(50.0, 50.0);
     let grid_end: Vec2 = Vec2::new(400.0, 400.0);
+
+    // states
     let mut active_unit_action: Action = Action::Idle;
 
     loop {
@@ -39,8 +48,17 @@ async fn main() {
         }
 
         // drawing
-        map.insert(TileOccupant::Unit, test_player.position);
-        draw_hex_grid(grid_start, grid_end, hex_size, 3.0, BLACK, WHITE, &map);
+        occupant_map.insert(TileOccupant::Unit, test_player.position);
+        draw_hex_grid(
+            grid_start,
+            grid_end,
+            hex_size,
+            3.0,
+            BLACK,
+            WHITE,
+            &occupant_map,
+            &terrain_map,
+        );
 
         next_frame().await
     }
