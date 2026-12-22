@@ -59,7 +59,6 @@ async fn main() {
 
     loop {
         // camera movement
-        handle_zooming(&mut camera_zoom);
         let mut camera_rect = Rect::new(
             camera_position.x,
             camera_position.y,
@@ -68,8 +67,8 @@ async fn main() {
         );
         camera = Camera2D::from_display_rect(camera_rect);
         camera.zoom.y = -camera.zoom.y;
-        println!("{}", camera_zoom);
         handle_panning(&mut camera_position, &camera);
+        handle_zooming(&mut camera_zoom, &mut camera_position, &mut camera);
 
         // camera start
         set_camera(&camera);
