@@ -133,7 +133,6 @@ async fn main() {
             // movement
             if is_mouse_button_pressed(MouseButton::Left) && unit.active_action == Action::MoveUnit
             {
-                pathfinding_checked_hexes.clear();
                 let (x, y) = mouse_position();
                 println!("goto click at {x}, {y}");
                 let clicked_hex = AxialCoord::pixel_to_axial(
@@ -146,7 +145,10 @@ async fn main() {
                 println!("clicked on hex: {:?}", clicked_hex);
                 unit.state = UnitState::Moving;
                 unit.target_hex_if_moving = Some(clicked_hex);
-                unit.active_action = Action::Idle;
+                pathfinding_checked_hexes.clear();
+                if unit.movement_points == 0.0 {
+                    unit.active_action = Action::Idle;
+                }
             }
 
             if unit.state == UnitState::Moving {
