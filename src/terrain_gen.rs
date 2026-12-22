@@ -16,6 +16,7 @@ pub fn fill_terrain_procedurally(terrain_map: &mut HashMap<AxialCoord, i32>, see
         heights_map.insert(*coordinate, predicted_height);
     }
     for (coord, height) in heights_map.iter() {
+        println!("coordinate: {:?}, height: {}", coord, height);
         terrain_map.insert(*coord, *height);
     }
 }

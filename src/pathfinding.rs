@@ -41,7 +41,6 @@ pub fn find_path_and_move(
         } else {
             score = largest_diff + 1;
         }
-        println!("tile: {:?} with score: {}", neighbour, score);
         dist_and_coord_cost_map.insert(neighbour, score);
     }
     let mut best_score: i32 = i32::MAX;
