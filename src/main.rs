@@ -44,6 +44,9 @@ async fn main() {
     let grid_start: Vec2 = Vec2::new(50.0, 50.0);
     let grid_end: Vec2 = Vec2::new(400.0, 400.0);
 
+    // pathfinding related inits
+    let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
+
     // game related inits
     let mut turns_done: u64 = 0;
 
@@ -111,6 +114,7 @@ async fn main() {
                     ),
                     &terrain_map,
                     unit,
+                    &mut pathfinding_checked_hexes,
                 );
                 for coord in coords_to_draw {
                     points_to_draw_through.push(AxialCoord::axial_to_pixel(&coord, hex_size))
@@ -129,6 +133,7 @@ async fn main() {
             // movement
             if is_mouse_button_pressed(MouseButton::Left) && unit.active_action == Action::MoveUnit
             {
+                pathfinding_checked_hexes.clear();
                 let (x, y) = mouse_position();
                 println!("goto click at {x}, {y}");
                 let clicked_hex = AxialCoord::pixel_to_axial(
