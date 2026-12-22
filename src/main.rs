@@ -1,6 +1,8 @@
+mod camera_manipulation;
 mod hex_utils;
 mod pathfinding;
 mod types;
+use camera_manipulation::*;
 use hex_utils::*;
 use macroquad::{experimental::camera::mouse, prelude::*};
 use pathfinding::*;
@@ -31,6 +33,9 @@ async fn main() {
     });
     let mut selected_unit_index: Option<usize> = None;
 
+    // camera inits
+    let mut camera: Camera2D;
+
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
     terrain_map.insert(AxialCoord::new(1, 2), 2); // mountains
@@ -58,8 +63,11 @@ async fn main() {
             500.0,
             500.0 / (screen_width() / screen_height()),
         );
-        let mut camera: Camera2D = Camera2D::from_display_rect(camera_rect);
+        camera = Camera2D::from_display_rect(camera_rect);
         camera.zoom.y = -camera.zoom.y;
+
+        // camera movement
+        handle_panning(&mut camera);
 
         // camera start
         set_camera(&camera);
