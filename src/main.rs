@@ -23,6 +23,10 @@ async fn main() {
 
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
+    terrain_map.insert(AxialCoord::new(1, 2), 2); // mountains
+    terrain_map.insert(AxialCoord::new(1, 3), 2); // mountains
+    terrain_map.insert(AxialCoord::new(1, 4), 2); // mountains
+    terrain_map.insert(AxialCoord::new(1, 5), 2); // mountains
     terrain_map.insert(AxialCoord::new(3, 3), i16::MAX as i32); // water (impassable)
 
     // hex related inits
@@ -67,6 +71,12 @@ async fn main() {
             }
         }
 
+        // turn done (reset all MPs and stuff)
+        if is_key_pressed(KeyCode::Space) {
+            println!("turn done!");
+            test_player.movement_points = 5.0;
+        }
+
         // drawing
         occupant_map.insert(test_player.position, TileOccupant::Unit);
         draw_hex_grid(
@@ -81,11 +91,11 @@ async fn main() {
         );
         occupant_map.remove(&test_player.position);
 
-        // turn done (reset all MPs and stuff)
-        if is_key_pressed(KeyCode::Space) {
-            println!("turn done!");
-            test_player.movement_points = 5.0;
-        }
+        // ui
+        let movement_points_label = format!("movement points: {}", test_player.movement_points);
+        let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
+
+        draw_text(&movement_points_label, 400.0, 400.0, 50.0, WHITE);
 
         next_frame().await
     }
