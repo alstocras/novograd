@@ -22,6 +22,13 @@ async fn main() {
         target_hex_if_moving: None,
         active_action: Action::Idle,
     });
+    player_units.push(Unit {
+        position: AxialCoord::new(1, 0),
+        movement_points: 5.0,
+        state: UnitState::Idle,
+        target_hex_if_moving: None,
+        active_action: Action::Idle,
+    });
     let mut selected_unit_index: usize = 0;
 
     // building the map
@@ -42,14 +49,13 @@ async fn main() {
 
     loop {
         // state handler
+        if is_key_pressed(KeyCode::G) {
+            player_units[selected_unit_index].active_action = Action::MoveUnit;
+        } else if is_key_pressed(KeyCode::Escape) {
+            player_units[selected_unit_index].active_action = Action::Idle;
+        }
         for (index, unit) in &mut player_units.iter_mut().enumerate() {
-            if is_key_pressed(KeyCode::G) {
-                unit.active_action = Action::MoveUnit;
-            } else if is_key_pressed(KeyCode::Escape) {
-                unit.active_action = Action::Idle;
-            } else if unit.active_action == Action::Idle
-                && is_mouse_button_pressed(MouseButton::Left)
-            {
+            if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
                 let (x, y) = mouse_position();
                 if AxialCoord::pixel_to_axial(
                     Vec2::new(
@@ -111,8 +117,8 @@ async fn main() {
                 &occupant_map,
                 &terrain_map,
             );
-            occupant_map.remove(&unit.position);
         }
+        occupant_map.clear();
 
         // ui
         let movement_points_label = format!(
