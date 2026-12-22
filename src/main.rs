@@ -68,7 +68,7 @@ async fn main() {
         camera.zoom.y = -camera.zoom.y;
 
         // camera movement
-        handle_panning(&mut camera_position);
+        handle_panning(&mut camera_position, &camera);
 
         // camera start
         set_camera(&camera);
