@@ -16,7 +16,7 @@ async fn main() {
     // testing stuff
     let mut test_player: Unit = Unit {
         position: AxialCoord::new(0, 0),
-        movement_points: 1.0,
+        movement_points: 5.0,
         state: UnitState::Idle,
         target_hex_if_moving: None,
     };
@@ -80,6 +80,12 @@ async fn main() {
             &terrain_map,
         );
         occupant_map.remove(&test_player.position);
+
+        // turn done (reset all MPs and stuff)
+        if is_key_pressed(KeyCode::Space) {
+            println!("turn done!");
+            test_player.movement_points = 5.0;
+        }
 
         next_frame().await
     }
