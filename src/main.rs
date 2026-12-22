@@ -29,7 +29,7 @@ async fn main() {
         target_hex_if_moving: None,
         active_action: Action::Idle,
     });
-    let mut selected_unit_index: usize = 0;
+    let mut selected_unit_index: Option<usize> = None;
 
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
@@ -53,10 +53,18 @@ async fn main() {
     loop {
         // state handler
         if is_key_pressed(KeyCode::G) {
-            player_units[selected_unit_index].active_action = Action::MoveUnit;
+            player_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
         } else if is_key_pressed(KeyCode::Escape) {
-            player_units[selected_unit_index].active_action = Action::Idle;
+            player_units[selected_unit_index.unwrap()].active_action = Action::Idle;
         }
+
+        // select all the units that can be automatically moved
+        for (index, unit) in player_units.iter_mut().enumerate() {
+            if selected_unit_index == None && unit.state == UnitState::Idle {
+                selected_unit_index = Some(index);
+            }
+        }
+
         for (index, unit) in &mut player_units.iter_mut().enumerate() {
             if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
                 let (x, y) = mouse_position();
@@ -69,7 +77,8 @@ async fn main() {
                 ) == unit.position
                 {
                     unit.active_action = Action::Selected;
-                    selected_unit_index = index;
+                    selected_unit_index = Some(index);
+                    pathfinding_checked_hexes.clear();
                 }
             }
         }
@@ -129,12 +138,17 @@ async fn main() {
                         RED,
                     );
                 }
+
+                // round the corners
+                for point in points_to_draw_through {
+                    draw_circle(point.x + grid_start.x, point.y + grid_start.y, 2.5, RED);
+                }
             }
             // movement
             if is_mouse_button_pressed(MouseButton::Left) && unit.active_action == Action::MoveUnit
             {
-                pathfinding_checked_hexes.clear();
                 let (x, y) = mouse_position();
+                pathfinding_checked_hexes.clear();
                 println!("goto click at {x}, {y}");
                 let clicked_hex = AxialCoord::pixel_to_axial(
                     Vec2::new(
@@ -146,7 +160,9 @@ async fn main() {
                 println!("clicked on hex: {:?}", clicked_hex);
                 unit.state = UnitState::Moving;
                 unit.target_hex_if_moving = Some(clicked_hex);
-                unit.active_action = Action::Idle;
+                if unit.movement_points == 0.0 {
+                    unit.active_action = Action::Idle;
+                }
             }
 
             if unit.state == UnitState::Moving {
@@ -159,7 +175,7 @@ async fn main() {
         // ui
         let movement_points_label = format!(
             "movement points: {}",
-            player_units[selected_unit_index].movement_points
+            player_units[selected_unit_index.unwrap()].movement_points
         );
         let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
 
