@@ -56,7 +56,7 @@ async fn main() {
 
     loop {
         // camera movement
-        let mut camera_rect = Rect::new(
+        let camera_rect = Rect::new(
             camera_position.x,
             camera_position.y,
             screen_width() / camera_zoom,
@@ -65,7 +65,7 @@ async fn main() {
         camera = Camera2D::from_display_rect(camera_rect);
         camera.zoom.y = -camera.zoom.y;
         handle_panning(&mut camera_position, &camera);
-        handle_zooming(&mut camera_zoom, &mut camera_position, &mut camera);
+        handle_zooming(&mut camera_zoom, &mut camera_position);
 
         // camera start
         set_camera(&camera);
@@ -114,16 +114,7 @@ async fn main() {
         // drawing
         for unit in &mut player_units {
             occupant_map.insert(unit.position, TileOccupant::Unit);
-            draw_hex_grid(
-                grid_start,
-                grid_end,
-                hex_size,
-                3.0,
-                BLACK,
-                WHITE,
-                &occupant_map,
-                &terrain_map,
-            );
+            draw_hex_grid(grid_start, hex_size, 3.0, &occupant_map, &terrain_map);
         }
         occupant_map.clear();
 

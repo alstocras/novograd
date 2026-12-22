@@ -5,11 +5,8 @@ use std::collections::*;
 // little wrapper function to draw the entire grid
 pub fn draw_hex_grid(
     grid_start_pos: Vec2,
-    grid_end_pos: Vec2,
     hex_size: f32,
     hex_border: f32,
-    inner_colour: Color,
-    _outer_colour: Color,
     object_map: &HashMap<AxialCoord, TileOccupant>,
     terrain_map: &HashMap<AxialCoord, i32>,
 ) {
