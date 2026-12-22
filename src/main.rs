@@ -1,8 +1,10 @@
+mod camera_manipulation;
 mod hex_utils;
 mod pathfinding;
 mod types;
+use camera_manipulation::*;
 use hex_utils::*;
-use macroquad::prelude::*;
+use macroquad::{experimental::camera::mouse, prelude::*};
 use pathfinding::*;
 use std::collections::*;
 use types::*;
@@ -31,6 +33,11 @@ async fn main() {
     });
     let mut selected_unit_index: Option<usize> = None;
 
+    // camera inits
+    let mut camera: Camera2D;
+    let mut camera_position: Vec2 = Vec2::ZERO;
+    let mut camera_zoom: f32 = 1.0;
+
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
     terrain_map.insert(AxialCoord::new(1, 2), 2); // mountains
@@ -41,8 +48,8 @@ async fn main() {
 
     // hex related inits
     let hex_size: f32 = 40.0;
-    let grid_start: Vec2 = Vec2::new(50.0, 50.0);
-    let grid_end: Vec2 = Vec2::new(400.0, 400.0);
+    let grid_start: Vec2 = Vec2::new(0.0, 0.0);
+    let grid_end: Vec2 = Vec2::new(screen_width(), screen_height());
 
     // pathfinding related inits
     let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
@@ -51,6 +58,21 @@ async fn main() {
     let mut turns_done: u64 = 0;
 
     loop {
+        // camera movement
+        let mut camera_rect = Rect::new(
+            camera_position.x,
+            camera_position.y,
+            screen_width() / camera_zoom,
+            screen_height() / camera_zoom,
+        );
+        camera = Camera2D::from_display_rect(camera_rect);
+        camera.zoom.y = -camera.zoom.y;
+        handle_panning(&mut camera_position, &camera);
+        handle_zooming(&mut camera_zoom, &mut camera_position, &mut camera);
+
+        // camera start
+        set_camera(&camera);
+
         // state handler
         if is_key_pressed(KeyCode::G) {
             player_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
@@ -67,11 +89,11 @@ async fn main() {
 
         for (index, unit) in &mut player_units.iter_mut().enumerate() {
             if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
-                let (x, y) = mouse_position();
+                let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
                 if AxialCoord::pixel_to_axial(
                     Vec2::new(
-                        x.clamp(grid_start.x, grid_end.x) - grid_start.x,
-                        y.clamp(grid_start.y, grid_end.y) - grid_start.y,
+                        mouse_pos_unprojected.x.clamp(grid_start.x, grid_end.x) - grid_start.x,
+                        mouse_pos_unprojected.y.clamp(grid_start.y, grid_end.y) - grid_start.y,
                     ),
                     hex_size,
                 ) == unit.position
@@ -111,13 +133,13 @@ async fn main() {
         for mut unit in &mut player_units {
             // show potential movement path
             if unit.active_action == Action::MoveUnit {
-                let (x, y) = mouse_position();
+                let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
                 let mut points_to_draw_through: Vec<Vec2> = Vec::new();
                 let coords_to_draw: Vec<AxialCoord> = find_path_dry_run(
                     AxialCoord::pixel_to_axial(
                         Vec2::new(
-                            x.clamp(grid_start.x, grid_end.x) - grid_start.x,
-                            y.clamp(grid_start.y, grid_end.y) - grid_start.y,
+                            mouse_pos_unprojected.x.clamp(grid_start.x, grid_end.x) - grid_start.x,
+                            mouse_pos_unprojected.y.clamp(grid_start.y, grid_end.y) - grid_start.y,
                         ),
                         hex_size,
                     ),
@@ -147,13 +169,16 @@ async fn main() {
             // movement
             if is_mouse_button_pressed(MouseButton::Left) && unit.active_action == Action::MoveUnit
             {
-                let (x, y) = mouse_position();
+                let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
                 pathfinding_checked_hexes.clear();
-                println!("goto click at {x}, {y}");
+                println!(
+                    "goto click at {}, {}",
+                    mouse_pos_unprojected.x, mouse_pos_unprojected.y
+                );
                 let clicked_hex = AxialCoord::pixel_to_axial(
                     Vec2::new(
-                        x.clamp(grid_start.x, grid_end.x) - grid_start.x,
-                        y.clamp(grid_start.y, grid_end.y) - grid_start.y,
+                        mouse_pos_unprojected.x.clamp(grid_start.x, grid_end.x) - grid_start.x,
+                        mouse_pos_unprojected.y.clamp(grid_start.y, grid_end.y) - grid_start.y,
                     ),
                     hex_size,
                 );
@@ -171,6 +196,8 @@ async fn main() {
                 }
             }
         }
+        // camera off
+        set_default_camera();
 
         // ui
         let movement_points_label = format!(
