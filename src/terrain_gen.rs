@@ -14,10 +14,12 @@ pub fn fill_terrain_procedurally(terrain_map: &mut HashMap<AxialCoord, i32>, see
                 ^ (seed.wrapping_mul(PRIME_3));
             position_hash ^= position_hash >> 16;
             let predicted_height: i32 = (position_hash % 5) as i32;
-            if predicted_height != 0 {
-                terrain_map.insert(AxialCoord::new(q, r), predicted_height);
-            } else {
+            if predicted_height == 2 {
+                terrain_map.insert(AxialCoord::new(q, r), 2);
+            } else if predicted_height == 0 {
                 terrain_map.insert(AxialCoord::new(q, r), i16::MAX as i32);
+            } else {
+                terrain_map.insert(AxialCoord::new(q, r), 1);
             }
         }
     }
