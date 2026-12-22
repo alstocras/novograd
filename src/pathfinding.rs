@@ -80,6 +80,7 @@ pub fn find_path_dry_run(
         AxialCoord::new(-1, 0),
     ];
     let mut tiles_to_step_through: Vec<AxialCoord> = Vec::new();
+    let mut checks_done: u128 = 0;
     while current_tile != end_coord {
         for neighbour_vector in neighbour_vectors {
             let neighbour = AxialCoord::new(
@@ -115,8 +116,12 @@ pub fn find_path_dry_run(
                 best_tile = *tile;
             }
         }
+        if checks_done > 200 {
+            break;
+        }
         tiles_to_step_through.push(best_tile);
         current_tile = best_tile;
+        checks_done += 1;
     }
     tiles_to_step_through
 }
