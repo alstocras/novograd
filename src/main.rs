@@ -35,6 +35,7 @@ async fn main() {
 
     // camera inits
     let mut camera: Camera2D;
+    let mut camera_position: Vec2 = Vec2::ZERO;
 
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
@@ -58,8 +59,8 @@ async fn main() {
     loop {
         // camera setup
         let mut camera_rect = Rect::new(
-            10.0,
-            10.0,
+            camera_position.x,
+            camera_position.y,
             500.0,
             500.0 / (screen_width() / screen_height()),
         );
@@ -67,7 +68,7 @@ async fn main() {
         camera.zoom.y = -camera.zoom.y;
 
         // camera movement
-        handle_panning(&mut camera);
+        handle_panning(&mut camera_position);
 
         // camera start
         set_camera(&camera);
