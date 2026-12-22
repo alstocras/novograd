@@ -32,11 +32,14 @@ async fn main() {
     let mut selected_unit_index: Option<usize> = None;
 
     // camera stuff
-    let mut camera: Camera2D = Camera2D {
-        target: Vec2::new(300.0, 300.0),
-        zoom: Vec2::new(0.0005, 0.0005),
-        ..Default::default()
-    };
+    let mut camera_rect = Rect::new(
+        10.0,
+        10.0,
+        400.0 * (screen_width() / screen_height()),
+        300.0,
+    );
+    let mut camera: Camera2D = Camera2D::from_display_rect(camera_rect);
+    camera.zoom.y = -camera.zoom.y;
 
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
