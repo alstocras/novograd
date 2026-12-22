@@ -41,7 +41,7 @@ async fn main() {
     let mut camera_zoom: f32 = 1.0;
 
     // building the map
-    fill_terrain_procedurally(&mut terrain_map, 23424);
+    fill_terrain_procedurally(&mut terrain_map, 19171107);
 
     // hex related inits
     let hex_size: f32 = 40.0;
