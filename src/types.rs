@@ -10,6 +10,7 @@ pub enum TileOccupant {
 pub enum Action {
     Idle,
     MoveUnit,
+    Selected,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -18,6 +19,7 @@ pub struct Unit {
     pub movement_points: f32,
     pub state: UnitState,
     pub target_hex_if_moving: Option<AxialCoord>,
+    pub active_action: Action,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

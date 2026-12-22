@@ -13,13 +13,23 @@ async fn main() {
     let mut occupant_map: HashMap<AxialCoord, TileOccupant> = HashMap::new();
     let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
 
-    // testing stuff
-    let mut test_player: Unit = Unit {
+    // unit related stuff
+    let mut player_units: Vec<Unit> = Vec::new();
+    player_units.push(Unit {
         position: AxialCoord::new(0, 0),
         movement_points: 5.0,
         state: UnitState::Idle,
         target_hex_if_moving: None,
-    };
+        active_action: Action::Idle,
+    });
+    player_units.push(Unit {
+        position: AxialCoord::new(1, 0),
+        movement_points: 5.0,
+        state: UnitState::Idle,
+        target_hex_if_moving: None,
+        active_action: Action::Idle,
+    });
+    let mut selected_unit_index: usize = 0;
 
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
@@ -34,69 +44,123 @@ async fn main() {
     let grid_start: Vec2 = Vec2::new(50.0, 50.0);
     let grid_end: Vec2 = Vec2::new(400.0, 400.0);
 
+    // pathfinding related inits
+    let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
+
     // game related inits
     let mut turns_done: u64 = 0;
-
-    // states
-    let mut active_unit_action: Action = Action::Idle;
 
     loop {
         // state handler
         if is_key_pressed(KeyCode::G) {
-            active_unit_action = Action::MoveUnit;
+            player_units[selected_unit_index].active_action = Action::MoveUnit;
         } else if is_key_pressed(KeyCode::Escape) {
-            active_unit_action = Action::Idle;
+            player_units[selected_unit_index].active_action = Action::Idle;
         }
-
-        // movement
-        if is_mouse_button_pressed(MouseButton::Left) && active_unit_action == Action::MoveUnit {
-            let (x, y) = mouse_position();
-            println!("goto click at {x}, {y}");
-            let clicked_hex = AxialCoord::pixel_to_axial(
-                Vec2::new(
-                    x.clamp(grid_start.x, grid_end.x) - grid_start.x,
-                    y.clamp(grid_start.y, grid_end.y) - grid_start.y,
-                ),
-                hex_size,
-            );
-            println!("clicked on hex: {:?}", clicked_hex);
-            test_player.state = UnitState::Moving;
-            test_player.target_hex_if_moving = Some(clicked_hex);
-        }
-
-        if test_player.state == UnitState::Moving {
-            if test_player.position != test_player.target_hex_if_moving.unwrap() {
-                find_path_and_move(
-                    test_player.target_hex_if_moving.unwrap(),
-                    &terrain_map,
-                    &mut test_player,
-                );
+        for (index, unit) in &mut player_units.iter_mut().enumerate() {
+            if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
+                let (x, y) = mouse_position();
+                if AxialCoord::pixel_to_axial(
+                    Vec2::new(
+                        x.clamp(grid_start.x, grid_end.x) - grid_start.x,
+                        y.clamp(grid_start.y, grid_end.y) - grid_start.y,
+                    ),
+                    hex_size,
+                ) == unit.position
+                {
+                    unit.active_action = Action::Selected;
+                    selected_unit_index = index;
+                }
             }
         }
 
-        // turn done (reset all MPs and stuff)
+        // end turn (reset all MPs and stuff)
         if is_key_pressed(KeyCode::Space) {
             println!("turn done!");
-            test_player.movement_points = 5.0;
+            for unit in &mut player_units {
+                unit.movement_points = 5.0;
+            }
             turns_done += 1;
         }
 
         // drawing
-        occupant_map.insert(test_player.position, TileOccupant::Unit);
-        draw_hex_grid(
-            grid_start,
-            grid_end,
-            hex_size,
-            3.0,
-            BLACK,
-            WHITE,
-            &occupant_map,
-            &terrain_map,
-        );
-        occupant_map.remove(&test_player.position);
+        for unit in &mut player_units {
+            occupant_map.insert(unit.position, TileOccupant::Unit);
+            draw_hex_grid(
+                grid_start,
+                grid_end,
+                hex_size,
+                3.0,
+                BLACK,
+                WHITE,
+                &occupant_map,
+                &terrain_map,
+            );
+        }
+        occupant_map.clear();
+
+        for mut unit in &mut player_units {
+            // show potential movement path
+            if unit.active_action == Action::MoveUnit {
+                let (x, y) = mouse_position();
+                let mut points_to_draw_through: Vec<Vec2> = Vec::new();
+                let coords_to_draw: Vec<AxialCoord> = find_path_dry_run(
+                    AxialCoord::pixel_to_axial(
+                        Vec2::new(
+                            x.clamp(grid_start.x, grid_end.x) - grid_start.x,
+                            y.clamp(grid_start.y, grid_end.y) - grid_start.y,
+                        ),
+                        hex_size,
+                    ),
+                    &terrain_map,
+                    unit,
+                    &mut pathfinding_checked_hexes,
+                );
+                for coord in coords_to_draw {
+                    points_to_draw_through.push(AxialCoord::axial_to_pixel(&coord, hex_size))
+                }
+                for point_pair in points_to_draw_through.windows(2) {
+                    draw_line(
+                        point_pair[0].x + grid_start.x,
+                        point_pair[0].y + grid_start.y,
+                        point_pair[1].x + grid_start.x,
+                        point_pair[1].y + grid_start.y,
+                        5.0,
+                        RED,
+                    );
+                }
+            }
+            // movement
+            if is_mouse_button_pressed(MouseButton::Left) && unit.active_action == Action::MoveUnit
+            {
+                pathfinding_checked_hexes.clear();
+                let (x, y) = mouse_position();
+                println!("goto click at {x}, {y}");
+                let clicked_hex = AxialCoord::pixel_to_axial(
+                    Vec2::new(
+                        x.clamp(grid_start.x, grid_end.x) - grid_start.x,
+                        y.clamp(grid_start.y, grid_end.y) - grid_start.y,
+                    ),
+                    hex_size,
+                );
+                println!("clicked on hex: {:?}", clicked_hex);
+                unit.state = UnitState::Moving;
+                unit.target_hex_if_moving = Some(clicked_hex);
+                unit.active_action = Action::Idle;
+            }
+
+            if unit.state == UnitState::Moving {
+                if unit.position != unit.target_hex_if_moving.unwrap() {
+                    find_path_and_move(unit.target_hex_if_moving.unwrap(), &terrain_map, &mut unit);
+                }
+            }
+        }
 
         // ui
-        let movement_points_label = format!("movement points: {}", test_player.movement_points);
+        let movement_points_label = format!(
+            "movement points: {}",
+            player_units[selected_unit_index].movement_points
+        );
         let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
 
         let turn_label = format!("turn {}", turns_done);
