@@ -83,8 +83,8 @@ pub fn find_path_dry_run(
     while current_tile != end_coord {
         for neighbour_vector in neighbour_vectors {
             let neighbour = AxialCoord::new(
-                unit_to_move.position.q + neighbour_vector.q,
-                unit_to_move.position.r + neighbour_vector.r,
+                current_tile.q + neighbour_vector.q,
+                current_tile.r + neighbour_vector.r,
             );
 
             // calculate the s part (from the axials)
@@ -105,7 +105,6 @@ pub fn find_path_dry_run(
             } else {
                 score = largest_diff + 1;
             }
-            println!("tile: {:?} with score: {}", neighbour, score);
             dist_and_coord_cost_map.insert(neighbour, score);
         }
         let mut best_score: i32 = i32::MAX;
