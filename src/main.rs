@@ -130,6 +130,11 @@ async fn main() {
                         RED,
                     );
                 }
+
+                // round the corners
+                for point in points_to_draw_through {
+                    draw_circle(point.x + grid_start.x, point.y + grid_start.y, 2.5, RED);
+                }
             }
             // movement
             if is_mouse_button_pressed(MouseButton::Left) && unit.active_action == Action::MoveUnit
