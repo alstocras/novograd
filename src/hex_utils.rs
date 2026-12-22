@@ -9,12 +9,12 @@ pub fn draw_hex_grid(
     hex_size: f32,
     hex_border: f32,
     inner_colour: Color,
-    outer_colour: Color,
+    _outer_colour: Color,
     object_map: &HashMap<AxialCoord, TileOccupant>,
     terrain_map: &HashMap<AxialCoord, i32>,
 ) {
     let mut hex_centre: Vec2 = grid_start_pos;
-    let mut y_offset: f32 = 0.0;
+    let mut y_offset: f32;
 
     let mut hexes_travelled_on_x: u32 = 0; // ensures we alternate offsets properly
 
@@ -121,7 +121,7 @@ impl AxialCoord {
         // prep final variables
         let mut q: i32 = rounded_q as i32;
         let mut r: i32 = rounded_r as i32;
-        let mut s: i32 = rounded_s as i32;
+        let s: i32 = rounded_s as i32;
 
         // get changes
         let diff_q = (rounded_q - unrounded_q).abs();
@@ -133,8 +133,6 @@ impl AxialCoord {
             q = -r - s;
         } else if diff_r > diff_s {
             r = -q - s;
-        } else {
-            s = -q - r;
         }
 
         AxialCoord { q, r }
