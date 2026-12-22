@@ -41,7 +41,7 @@ async fn main() {
     let mut camera_zoom: f32 = 1.0;
 
     // building the map
-    fill_terrain_procedurally(&mut terrain_map, 100);
+    fill_terrain_procedurally(&mut terrain_map, 23424);
     /*
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
     terrain_map.insert(AxialCoord::new(1, 2), 2); // mountains

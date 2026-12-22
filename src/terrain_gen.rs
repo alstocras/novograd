@@ -8,10 +8,11 @@ const PRIME_3: u64 = 786433;
 
 pub fn fill_terrain_procedurally(terrain_map: &mut HashMap<AxialCoord, i32>, seed: u64) {
     for q in 0..11 {
-        for r in 0..7 {
-            let position_hash: u64 = ((q as u64).wrapping_mul(PRIME_1))
+        for r in -(q / 2)..(7 - (q / 2)) {
+            let mut position_hash: u64 = ((q as u64).wrapping_mul(PRIME_1))
                 ^ ((r as u64).wrapping_mul(PRIME_2))
                 ^ (seed.wrapping_mul(PRIME_3));
+            position_hash ^= position_hash >> 16;
             let predicted_height: i32 = (position_hash % 3) as i32;
             terrain_map.insert(AxialCoord::new(q, r), predicted_height);
         }
