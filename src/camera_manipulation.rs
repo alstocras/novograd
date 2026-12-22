@@ -7,3 +7,12 @@ pub fn handle_panning(camera_position: &mut Vec2, camera: &Camera2D) {
         camera_position.y += mouse_change.y / camera.zoom.y;
     }
 }
+
+pub fn handle_zooming(camera_zoom: &mut f32) {
+    let (_wheel_x, wheel_y) = mouse_wheel();
+
+    if wheel_y != 0.0 {
+        let step = wheel_y.clamp(-1.0, 1.0);
+        *camera_zoom *= (1.15_f32).powf(step);
+    }
+}
