@@ -22,7 +22,7 @@ async fn main() {
         target_hex_if_moving: None,
         active_action: Action::Idle,
     });
-    let mut selected_unit: Unit = player_units[0];
+    let mut selected_unit_index: usize = 0;
 
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
@@ -41,8 +41,8 @@ async fn main() {
     let mut turns_done: u64 = 0;
 
     loop {
-        for mut unit in &mut player_units {
-            // state handler
+        // state handler
+        for (index, unit) in &mut player_units.iter_mut().enumerate() {
             if is_key_pressed(KeyCode::G) {
                 unit.active_action = Action::MoveUnit;
             } else if is_key_pressed(KeyCode::Escape) {
@@ -60,9 +60,11 @@ async fn main() {
                 ) == unit.position
                 {
                     unit.active_action = Action::Selected;
-                    selected_unit = *unit;
+                    selected_unit_index = index;
                 }
             }
+        }
+        for mut unit in &mut player_units {
             // movement
             if is_mouse_button_pressed(MouseButton::Left) && unit.active_action == Action::MoveUnit
             {
@@ -85,15 +87,19 @@ async fn main() {
                     find_path_and_move(unit.target_hex_if_moving.unwrap(), &terrain_map, &mut unit);
                 }
             }
+        }
 
-            // turn done (reset all MPs and stuff)
-            if is_key_pressed(KeyCode::Space) {
-                println!("turn done!");
+        // end turn (reset all MPs and stuff)
+        if is_key_pressed(KeyCode::Space) {
+            println!("turn done!");
+            for unit in &mut player_units {
                 unit.movement_points = 5.0;
-                turns_done += 1;
             }
+            turns_done += 1;
+        }
 
-            // drawing
+        // drawing
+        for unit in &mut player_units {
             occupant_map.insert(unit.position, TileOccupant::Unit);
             draw_hex_grid(
                 grid_start,
@@ -109,7 +115,10 @@ async fn main() {
         }
 
         // ui
-        let movement_points_label = format!("movement points: {}", selected_unit.movement_points);
+        let movement_points_label = format!(
+            "movement points: {}",
+            player_units[selected_unit_index].movement_points
+        );
         let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
 
         let turn_label = format!("turn {}", turns_done);
