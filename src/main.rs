@@ -86,6 +86,7 @@ async fn main() {
                 println!("clicked on hex: {:?}", clicked_hex);
                 unit.state = UnitState::Moving;
                 unit.target_hex_if_moving = Some(clicked_hex);
+                unit.active_action = Action::Idle;
             }
 
             if unit.state == UnitState::Moving {
