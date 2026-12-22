@@ -34,6 +34,9 @@ async fn main() {
     let grid_start: Vec2 = Vec2::new(50.0, 50.0);
     let grid_end: Vec2 = Vec2::new(400.0, 400.0);
 
+    // game related inits
+    let mut turns_done: u64 = 0;
+
     // states
     let mut active_unit_action: Action = Action::Idle;
 
@@ -75,6 +78,7 @@ async fn main() {
         if is_key_pressed(KeyCode::Space) {
             println!("turn done!");
             test_player.movement_points = 5.0;
+            turns_done += 1;
         }
 
         // drawing
@@ -95,7 +99,11 @@ async fn main() {
         let movement_points_label = format!("movement points: {}", test_player.movement_points);
         let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
 
+        let turn_label = format!("turn {}", turns_done);
+        let turn_label_dimen = measure_text(&turn_label, None, 50, 1.0);
+
         draw_text(&movement_points_label, 400.0, 400.0, 50.0, WHITE);
+        draw_text(&turn_label, 400.0, 300.0, 50.0, WHITE);
 
         next_frame().await
     }
