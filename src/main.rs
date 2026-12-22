@@ -134,10 +134,7 @@ async fn main() {
                 let mut points_to_draw_through: Vec<Vec2> = Vec::new();
                 let coords_to_draw: Vec<AxialCoord> = find_path_dry_run(
                     AxialCoord::pixel_to_axial(
-                        Vec2::new(
-                            mouse_pos_unprojected.x.clamp(grid_start.x, grid_end.x) - grid_start.x,
-                            mouse_pos_unprojected.y.clamp(grid_start.y, grid_end.y) - grid_start.y,
-                        ),
+                        Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                         hex_size,
                     ),
                     &terrain_map,
@@ -173,10 +170,7 @@ async fn main() {
                     mouse_pos_unprojected.x, mouse_pos_unprojected.y
                 );
                 let clicked_hex = AxialCoord::pixel_to_axial(
-                    Vec2::new(
-                        mouse_pos_unprojected.x.clamp(grid_start.x, grid_end.x) - grid_start.x,
-                        mouse_pos_unprojected.y.clamp(grid_start.y, grid_end.y) - grid_start.y,
-                    ),
+                    Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                     hex_size,
                 );
                 println!("clicked on hex: {:?}", clicked_hex);

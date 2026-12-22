@@ -13,11 +13,6 @@ pub fn draw_hex_grid(
     object_map: &HashMap<AxialCoord, TileOccupant>,
     terrain_map: &HashMap<AxialCoord, i32>,
 ) {
-    let mut hex_centre: Vec2 = grid_start_pos;
-    let mut y_offset: f32;
-
-    let mut hexes_travelled_on_x: u32 = 0; // ensures we alternate offsets properly
-
     // terrain
     for (coordinate, terrain_cost) in terrain_map.iter() {
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
