@@ -8,9 +8,9 @@ const PRIME_2: u64 = 393241;
 const PRIME_3: u64 = 786433;
 
 pub fn fill_terrain_procedurally(terrain_map: &mut HashMap<AxialCoord, i32>, seed: u64) {
-    for q in -11..11 {
-        for r in -11..11 {
-            if ((-q - r) as i32).abs() <= 11 {
+    for q in -10..=10 {
+        for r in -10..=10 {
+            if ((-q - r) as i32).abs() <= 10 {
                 let mut position_hash: u64 = ((q as u64).wrapping_mul(PRIME_1))
                     ^ ((r as u64).wrapping_mul(PRIME_2))
                     ^ (seed.wrapping_mul(PRIME_3));
