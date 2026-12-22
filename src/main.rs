@@ -31,6 +31,13 @@ async fn main() {
     });
     let mut selected_unit_index: Option<usize> = None;
 
+    // camera stuff
+    let mut camera: Camera2D = Camera2D {
+        target: Vec2::new(300.0, 300.0),
+        zoom: Vec2::new(0.0005, 0.0005),
+        ..Default::default()
+    };
+
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
     terrain_map.insert(AxialCoord::new(1, 2), 2); // mountains
@@ -51,6 +58,9 @@ async fn main() {
     let mut turns_done: u64 = 0;
 
     loop {
+        // camera setup
+        set_camera(&camera);
+
         // state handler
         if is_key_pressed(KeyCode::G) {
             player_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
@@ -171,6 +181,7 @@ async fn main() {
                 }
             }
         }
+        set_default_camera();
 
         // ui
         let movement_points_label = format!(
