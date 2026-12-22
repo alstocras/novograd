@@ -29,7 +29,7 @@ async fn main() {
         target_hex_if_moving: None,
         active_action: Action::Idle,
     });
-    let mut selected_unit_index: usize = 0;
+    let mut selected_unit_index: Option<usize> = None;
 
     // building the map
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
@@ -53,10 +53,18 @@ async fn main() {
     loop {
         // state handler
         if is_key_pressed(KeyCode::G) {
-            player_units[selected_unit_index].active_action = Action::MoveUnit;
+            player_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
         } else if is_key_pressed(KeyCode::Escape) {
-            player_units[selected_unit_index].active_action = Action::Idle;
+            player_units[selected_unit_index.unwrap()].active_action = Action::Idle;
         }
+
+        // select all the units that can be automatically moved
+        for (index, unit) in player_units.iter_mut().enumerate() {
+            if selected_unit_index == None && unit.state == UnitState::Idle {
+                selected_unit_index = Some(index);
+            }
+        }
+
         for (index, unit) in &mut player_units.iter_mut().enumerate() {
             if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
                 let (x, y) = mouse_position();
@@ -69,7 +77,7 @@ async fn main() {
                 ) == unit.position
                 {
                     unit.active_action = Action::Selected;
-                    selected_unit_index = index;
+                    selected_unit_index = Some(index);
                     pathfinding_checked_hexes.clear();
                 }
             }
@@ -167,7 +175,7 @@ async fn main() {
         // ui
         let movement_points_label = format!(
             "movement points: {}",
-            player_units[selected_unit_index].movement_points
+            player_units[selected_unit_index.unwrap()].movement_points
         );
         let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
 
