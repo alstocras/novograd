@@ -1,12 +1,14 @@
 mod camera_manipulation;
 mod hex_utils;
 mod pathfinding;
+mod terrain_gen;
 mod types;
 use camera_manipulation::*;
 use hex_utils::*;
-use macroquad::{experimental::camera::mouse, prelude::*};
+use macroquad::prelude::*;
 use pathfinding::*;
 use std::collections::*;
+use terrain_gen::*;
 use types::*;
 
 #[macroquad::main("Novograd")]
@@ -39,12 +41,14 @@ async fn main() {
     let mut camera_zoom: f32 = 1.0;
 
     // building the map
+    fill_terrain_procedurally(&mut terrain_map, 100);
+    /*
     terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
     terrain_map.insert(AxialCoord::new(1, 2), 2); // mountains
     terrain_map.insert(AxialCoord::new(1, 3), 2); // mountains
     terrain_map.insert(AxialCoord::new(1, 4), 2); // mountains
     terrain_map.insert(AxialCoord::new(1, 5), 2); // mountains
-    terrain_map.insert(AxialCoord::new(3, 3), i16::MAX as i32); // water (impassable)
+    terrain_map.insert(AxialCoord::new(3, 3), i16::MAX as i32); // water (impassable) */
 
     // hex related inits
     let hex_size: f32 = 40.0;
