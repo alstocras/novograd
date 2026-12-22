@@ -63,3 +63,61 @@ pub fn find_path_and_move(
         println!("cannot move!");
     }
 }
+
+pub fn find_path_dry_run(
+    end_coord: AxialCoord,
+    terrain: &HashMap<AxialCoord, i32>,
+    unit_to_move: &mut Unit,
+) -> Vec<AxialCoord> {
+    let mut current_tile: AxialCoord = unit_to_move.position;
+    let mut dist_and_coord_cost_map: HashMap<AxialCoord, i32> = HashMap::new();
+    let neighbour_vectors: [AxialCoord; 6] = [
+        AxialCoord::new(0, -1),
+        AxialCoord::new(1, -1),
+        AxialCoord::new(1, 0),
+        AxialCoord::new(0, 1),
+        AxialCoord::new(-1, 1),
+        AxialCoord::new(-1, 0),
+    ];
+    let mut tiles_to_step_through: Vec<AxialCoord> = Vec::new();
+    while current_tile != end_coord {
+        for neighbour_vector in neighbour_vectors {
+            let neighbour = AxialCoord::new(
+                unit_to_move.position.q + neighbour_vector.q,
+                unit_to_move.position.r + neighbour_vector.r,
+            );
+
+            // calculate the s part (from the axials)
+            let neighbour_s = -neighbour.q - neighbour.r;
+            let target_s = -end_coord.q - end_coord.r;
+
+            // get diffs (distance)
+            let q_diff = (end_coord.q - neighbour.q).abs();
+            let r_diff = (end_coord.r - neighbour.r).abs();
+            let s_diff = (target_s - neighbour_s).abs();
+
+            // score calc
+            let largest_diff = q_diff.max(r_diff).max(s_diff);
+            let tile_cost = terrain.get(&neighbour);
+            let score: i32;
+            if tile_cost != None {
+                score = largest_diff + tile_cost.unwrap();
+            } else {
+                score = largest_diff + 1;
+            }
+            println!("tile: {:?} with score: {}", neighbour, score);
+            dist_and_coord_cost_map.insert(neighbour, score);
+        }
+        let mut best_score: i32 = i32::MAX;
+        let mut best_tile: AxialCoord = AxialCoord::new(0, 0);
+        for (tile, cost) in dist_and_coord_cost_map.iter() {
+            if cost < &best_score {
+                best_score = *cost;
+                best_tile = *tile;
+            }
+        }
+        tiles_to_step_through.push(best_tile);
+        current_tile = best_tile;
+    }
+    tiles_to_step_through
+}
