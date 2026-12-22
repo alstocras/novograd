@@ -52,5 +52,14 @@ pub fn find_path_and_move(
             best_tile = *tile;
         }
     }
-    unit_to_move.position = best_tile;
+    if unit_to_move.movement_points > 0.0 {
+        unit_to_move.position = best_tile;
+        if terrain.get(&best_tile) != None {
+            unit_to_move.movement_points -= *terrain.get(&best_tile).unwrap() as f32;
+        } else {
+            unit_to_move.movement_points -= 1.0;
+        }
+    } else {
+        println!("cannot move!");
+    }
 }
