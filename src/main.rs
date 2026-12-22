@@ -42,13 +42,6 @@ async fn main() {
 
     // building the map
     fill_terrain_procedurally(&mut terrain_map, 23424);
-    /*
-    terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
-    terrain_map.insert(AxialCoord::new(1, 2), 2); // mountains
-    terrain_map.insert(AxialCoord::new(1, 3), 2); // mountains
-    terrain_map.insert(AxialCoord::new(1, 4), 2); // mountains
-    terrain_map.insert(AxialCoord::new(1, 5), 2); // mountains
-    terrain_map.insert(AxialCoord::new(3, 3), i16::MAX as i32); // water (impassable) */
 
     // hex related inits
     let hex_size: f32 = 40.0;

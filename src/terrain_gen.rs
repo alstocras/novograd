@@ -2,6 +2,7 @@ use crate::hex_utils::*;
 use macroquad::prelude::*;
 use std::collections::*;
 
+// hardcoded primes for hashing (from planetmath.org/goodhashtableprimes)
 const PRIME_1: u64 = 196613;
 const PRIME_2: u64 = 393241;
 const PRIME_3: u64 = 786433;
