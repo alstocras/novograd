@@ -29,6 +29,15 @@ async fn main() {
         allegiance: Allegiance::Player,
     });
     present_units.push(Unit {
+        position: AxialCoord::new(0, 1),
+        movement_points: 5.0,
+        state: UnitState::Idle,
+        target_hex_if_moving: None,
+        active_action: Action::Idle,
+        health: 20.0,
+        allegiance: Allegiance::Player,
+    });
+    present_units.push(Unit {
         position: AxialCoord::new(1, 0),
         movement_points: 5.0,
         state: UnitState::Idle,
