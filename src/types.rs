@@ -19,6 +19,7 @@ pub struct Unit {
     pub attack_power: f32,
     pub defence_power: f32,
     pub want_to_attack_tile: Option<AxialCoord>,
+    pub is_selected_for_drawing: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

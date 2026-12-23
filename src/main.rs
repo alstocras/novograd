@@ -14,6 +14,7 @@ async fn main() {
     let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
 
     // unit related stuff
+    let mut index_you_will_not_unselect: usize = 0;
     let mut present_units: Vec<Unit> = Vec::new();
     present_units.push(Unit {
         position: AxialCoord::new(0, 0),
@@ -26,6 +27,7 @@ async fn main() {
         attack_power: 1.0,
         defence_power: 10.0,
         want_to_attack_tile: None,
+        is_selected_for_drawing: false,
     }); // absolute tank
     present_units.push(Unit {
         position: AxialCoord::new(0, 1),
@@ -38,6 +40,7 @@ async fn main() {
         attack_power: 10.0,
         defence_power: 1.0,
         want_to_attack_tile: None,
+        is_selected_for_drawing: false,
     }); // lightweight attacker
     present_units.push(Unit {
         position: AxialCoord::new(1, 0),
@@ -50,6 +53,7 @@ async fn main() {
         attack_power: 1.0,
         defence_power: 1.0,
         want_to_attack_tile: None,
+        is_selected_for_drawing: false,
     }); // also a tank
     let mut selected_unit_index: Option<usize> = None;
 
@@ -92,6 +96,7 @@ async fn main() {
             present_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
         } else if is_key_pressed(KeyCode::Escape) {
             present_units[selected_unit_index.unwrap()].active_action = Action::Idle;
+            present_units[selected_unit_index.unwrap()].is_selected_for_drawing = false;
         }
 
         // select all the units that can be automatically moved
@@ -106,6 +111,7 @@ async fn main() {
         }
 
         // manual selection
+
         for (index, unit) in &mut present_units.iter_mut().enumerate() {
             if is_mouse_button_pressed(MouseButton::Left) {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
@@ -118,7 +124,15 @@ async fn main() {
                     unit.active_action = Action::Selected;
                     selected_unit_index = Some(index);
                     pathfinding_checked_hexes.clear();
+                    index_you_will_not_unselect = index;
+                    unit.is_selected_for_drawing = true;
                 }
+            }
+        }
+        for (index, unit) in &mut present_units.iter_mut().enumerate() {
+            if index != index_you_will_not_unselect {
+                unit.is_selected_for_drawing = false;
+                unit.active_action = Action::Idle;
             }
         }
 

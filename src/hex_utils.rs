@@ -57,7 +57,7 @@ pub fn draw_hex_grid(
         } else {
             colour_to_draw = WHITE;
         }
-        if occupant.active_action == Action::Selected {
+        if occupant.is_selected_for_drawing {
             border_width = hex_border;
         } else {
             border_width = 0.0;
