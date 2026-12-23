@@ -73,7 +73,7 @@ async fn main() {
         defence_power: 1.0,
         want_to_attack_tile: None,
         is_selected_for_drawing: false,
-        type_of_unit: UnitType::BigArmourDefender,
+        type_of_unit: UnitType::LightFastAttacker,
         max_movement_points: 5.0,
     });
     let mut selected_unit_index: Option<usize> = None;
@@ -292,7 +292,7 @@ async fn main() {
         if is_key_pressed(KeyCode::Space) {
             println!("turn done!");
             for unit in &mut present_units {
-                unit.movement_points = 5.0;
+                unit.movement_points = unit.max_movement_points;
             }
             turns_done += 1;
         }
