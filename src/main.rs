@@ -31,6 +31,7 @@ async fn main() {
         allegiance: Allegiance::Player,
         attack_power: 1.0,
         defence_power: 10.0,
+        want_to_attack_tile: None,
     }); // absolute tank
     present_units.push(Unit {
         position: AxialCoord::new(0, 1),
@@ -42,6 +43,7 @@ async fn main() {
         allegiance: Allegiance::Player,
         attack_power: 10.0,
         defence_power: 1.0,
+        want_to_attack_tile: None,
     }); // lightweight attacker
     present_units.push(Unit {
         position: AxialCoord::new(1, 0),
@@ -53,6 +55,7 @@ async fn main() {
         allegiance: Allegiance::Enemy,
         attack_power: 1.0,
         defence_power: 1.0,
+        want_to_attack_tile: None,
     }); // also a tank
     let mut selected_unit_index: Option<usize> = None;
 
@@ -67,7 +70,6 @@ async fn main() {
     // hex related inits
     let hex_size: f32 = 40.0;
     let grid_start: Vec2 = Vec2::new(0.0, 0.0);
-    let grid_end: Vec2 = Vec2::new(screen_width(), screen_height());
 
     // pathfinding related inits
     let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
@@ -178,7 +180,16 @@ async fn main() {
                     }
                 }
             }
-            // movement
+
+            if unit.state == UnitState::Moving {
+                if unit.position != unit.target_hex_if_moving.unwrap() {
+                    find_path_and_move(unit.target_hex_if_moving.unwrap(), &terrain_map, &mut unit);
+                }
+            }
+        }
+
+        // movement
+        for unit in &mut present_units {
             if is_mouse_button_pressed(MouseButton::Left) && unit.active_action == Action::MoveUnit
             {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
@@ -200,21 +211,42 @@ async fn main() {
                     if unit.movement_points == 0.0 {
                         unit.active_action = Action::Idle;
                     }
-                    // attacking
-                    if unit_map.get(&clicked_hex) != None {
-                        if unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Enemy {
-                            let mut defender = *unit_map.get(&clicked_hex).unwrap();
-                            println!("ATTACKING {:#?} using {:#?}!", unit, defender);
-                            handle_attack(unit, &mut defender);
-                        }
+                    if unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Enemy {
+                        unit.want_to_attack_tile = Some(clicked_hex);
                     }
                 }
             }
+        }
 
-            if unit.state == UnitState::Moving {
-                if unit.position != unit.target_hex_if_moving.unwrap() {
-                    find_path_and_move(unit.target_hex_if_moving.unwrap(), &terrain_map, &mut unit);
-                }
+        // handle attacks
+        let defender_index: Option<usize>;
+        let mut attacker_index: Option<usize> = None;
+        let mut attacker_target: Option<AxialCoord> = None;
+        for (index, unit) in &mut present_units.iter().enumerate() {
+            if unit.want_to_attack_tile != None {
+                attacker_index = Some(index);
+                attacker_target = unit.want_to_attack_tile;
+            }
+        }
+
+        if attacker_target != None {
+            defender_index = present_units
+                .iter()
+                .position(|unit| unit.position == attacker_target.unwrap());
+            let bigger_between_attack_index_and_defend_index: usize =
+                attacker_index.unwrap().max(defender_index.unwrap());
+            let (left_split, right_split) =
+                present_units.split_at_mut(bigger_between_attack_index_and_defend_index);
+            if bigger_between_attack_index_and_defend_index == attacker_index.unwrap() {
+                handle_attack(
+                    &mut left_split[attacker_index.unwrap()],
+                    &mut right_split[0],
+                )
+            } else {
+                handle_attack(
+                    &mut right_split[0],
+                    &mut left_split[defender_index.unwrap()],
+                )
             }
         }
 

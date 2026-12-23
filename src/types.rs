@@ -2,11 +2,6 @@ use crate::hex_utils::*;
 use macroquad::prelude::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum TileOccupant {
-    Unit,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Action {
     Idle,
     MoveUnit,
@@ -24,6 +19,7 @@ pub struct Unit {
     pub allegiance: Allegiance,
     pub attack_power: f32,
     pub defence_power: f32,
+    pub want_to_attack_tile: Option<AxialCoord>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
