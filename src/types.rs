@@ -20,6 +20,7 @@ pub struct Unit {
     pub defence_power: f32,
     pub want_to_attack_tile: Option<AxialCoord>,
     pub is_selected_for_drawing: bool,
+    pub type_of_unit: UnitType,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -32,4 +33,11 @@ pub enum UnitState {
 pub enum Allegiance {
     Player,
     Enemy,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum UnitType {
+    CityFounder,
+    BigArmourDefender,
+    LightFastAttacker,
 }

@@ -28,7 +28,8 @@ async fn main() {
         defence_power: 10.0,
         want_to_attack_tile: None,
         is_selected_for_drawing: false,
-    }); // absolute tank
+        type_of_unit: UnitType::BigArmourDefender,
+    });
     present_units.push(Unit {
         position: AxialCoord::new(0, 1),
         movement_points: 5.0,
@@ -41,7 +42,8 @@ async fn main() {
         defence_power: 1.0,
         want_to_attack_tile: None,
         is_selected_for_drawing: false,
-    }); // lightweight attacker
+        type_of_unit: UnitType::LightFastAttacker,
+    });
     present_units.push(Unit {
         position: AxialCoord::new(1, 0),
         movement_points: 5.0,
@@ -54,7 +56,8 @@ async fn main() {
         defence_power: 1.0,
         want_to_attack_tile: None,
         is_selected_for_drawing: false,
-    }); // also a tank
+        type_of_unit: UnitType::BigArmourDefender,
+    });
     let mut selected_unit_index: Option<usize> = None;
 
     // camera inits
@@ -111,7 +114,6 @@ async fn main() {
         }
 
         // manual selection
-
         for (index, unit) in &mut present_units.iter_mut().enumerate() {
             if is_mouse_button_pressed(MouseButton::Left) {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
