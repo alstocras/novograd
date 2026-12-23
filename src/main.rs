@@ -4,7 +4,7 @@ mod hex_utils;
 mod pathfinding;
 mod prelude;
 mod terrain_gen;
-mod types;
+mod units;
 use prelude::*;
 
 #[macroquad::main("Novograd")]
