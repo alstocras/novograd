@@ -117,33 +117,37 @@ async fn main() {
             // show potential movement path
             if unit.active_action == Action::MoveUnit {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
-                let mut points_to_draw_through: Vec<Vec2> = Vec::new();
-                let coords_to_draw: Vec<AxialCoord> = find_path_dry_run(
-                    AxialCoord::pixel_to_axial(
-                        Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
-                        hex_size,
-                    ),
-                    &terrain_map,
-                    unit,
-                    &mut pathfinding_checked_hexes,
-                );
-                for coord in coords_to_draw {
-                    points_to_draw_through.push(AxialCoord::axial_to_pixel(&coord, hex_size))
-                }
-                for point_pair in points_to_draw_through.windows(2) {
-                    draw_line(
-                        point_pair[0].x + grid_start.x,
-                        point_pair[0].y + grid_start.y,
-                        point_pair[1].x + grid_start.x,
-                        point_pair[1].y + grid_start.y,
-                        5.0,
-                        RED,
+                if !unit_map
+                    .contains_key(&AxialCoord::pixel_to_axial(mouse_pos_unprojected, hex_size))
+                {
+                    let mut points_to_draw_through: Vec<Vec2> = Vec::new();
+                    let coords_to_draw: Vec<AxialCoord> = find_path_dry_run(
+                        AxialCoord::pixel_to_axial(
+                            Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
+                            hex_size,
+                        ),
+                        &terrain_map,
+                        unit,
+                        &mut pathfinding_checked_hexes,
                     );
-                }
+                    for coord in coords_to_draw {
+                        points_to_draw_through.push(AxialCoord::axial_to_pixel(&coord, hex_size))
+                    }
+                    for point_pair in points_to_draw_through.windows(2) {
+                        draw_line(
+                            point_pair[0].x + grid_start.x,
+                            point_pair[0].y + grid_start.y,
+                            point_pair[1].x + grid_start.x,
+                            point_pair[1].y + grid_start.y,
+                            5.0,
+                            RED,
+                        );
+                    }
 
-                // round the corners
-                for point in points_to_draw_through {
-                    draw_circle(point.x + grid_start.x, point.y + grid_start.y, 2.5, RED);
+                    // round the corners
+                    for point in points_to_draw_through {
+                        draw_circle(point.x + grid_start.x, point.y + grid_start.y, 2.5, RED);
+                    }
                 }
             }
             // movement
