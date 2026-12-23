@@ -14,24 +14,37 @@ use types::*;
 #[macroquad::main("Novograd")]
 async fn main() {
     // maps
-    let mut occupant_map: HashMap<AxialCoord, TileOccupant> = HashMap::new();
+    let mut unit_map: HashMap<AxialCoord, Unit> = HashMap::new();
     let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
 
     // unit related stuff
-    let mut player_units: Vec<Unit> = Vec::new();
-    player_units.push(Unit {
+    let mut present_units: Vec<Unit> = Vec::new();
+    present_units.push(Unit {
         position: AxialCoord::new(0, 0),
         movement_points: 5.0,
         state: UnitState::Idle,
         target_hex_if_moving: None,
         active_action: Action::Idle,
+        health: 20.0,
+        allegiance: Allegiance::Player,
     });
-    player_units.push(Unit {
+    present_units.push(Unit {
+        position: AxialCoord::new(0, 1),
+        movement_points: 5.0,
+        state: UnitState::Idle,
+        target_hex_if_moving: None,
+        active_action: Action::Idle,
+        health: 20.0,
+        allegiance: Allegiance::Player,
+    });
+    present_units.push(Unit {
         position: AxialCoord::new(1, 0),
         movement_points: 5.0,
         state: UnitState::Idle,
         target_hex_if_moving: None,
         active_action: Action::Idle,
+        health: 20.0,
+        allegiance: Allegiance::Enemy,
     });
     let mut selected_unit_index: Option<usize> = None;
 
@@ -72,19 +85,19 @@ async fn main() {
 
         // state handler
         if is_key_pressed(KeyCode::G) {
-            player_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
+            present_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
         } else if is_key_pressed(KeyCode::Escape) {
-            player_units[selected_unit_index.unwrap()].active_action = Action::Idle;
+            present_units[selected_unit_index.unwrap()].active_action = Action::Idle;
         }
 
         // select all the units that can be automatically moved
-        for (index, unit) in player_units.iter_mut().enumerate() {
+        for (index, unit) in present_units.iter_mut().enumerate() {
             if selected_unit_index == None && unit.state == UnitState::Idle {
                 selected_unit_index = Some(index);
             }
         }
 
-        for (index, unit) in &mut player_units.iter_mut().enumerate() {
+        for (index, unit) in &mut present_units.iter_mut().enumerate() {
             if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
                 if AxialCoord::pixel_to_axial(
@@ -102,53 +115,52 @@ async fn main() {
             }
         }
 
-        // end turn (reset all MPs and stuff)
-        if is_key_pressed(KeyCode::Space) {
-            println!("turn done!");
-            for unit in &mut player_units {
-                unit.movement_points = 5.0;
-            }
-            turns_done += 1;
-        }
-
         // drawing
-        for unit in &mut player_units {
-            occupant_map.insert(unit.position, TileOccupant::Unit);
-            draw_hex_grid(grid_start, hex_size, 3.0, &occupant_map, &terrain_map);
+        for unit in &mut present_units {
+            unit_map.insert(unit.position, *unit);
+            draw_hex_grid(grid_start, hex_size, 3.0, &unit_map, &terrain_map);
         }
-        occupant_map.clear();
 
-        for mut unit in &mut player_units {
+        for mut unit in &mut present_units {
             // show potential movement path
             if unit.active_action == Action::MoveUnit {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
-                let mut points_to_draw_through: Vec<Vec2> = Vec::new();
-                let coords_to_draw: Vec<AxialCoord> = find_path_dry_run(
-                    AxialCoord::pixel_to_axial(
-                        Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
-                        hex_size,
-                    ),
-                    &terrain_map,
-                    unit,
-                    &mut pathfinding_checked_hexes,
-                );
-                for coord in coords_to_draw {
-                    points_to_draw_through.push(AxialCoord::axial_to_pixel(&coord, hex_size))
-                }
-                for point_pair in points_to_draw_through.windows(2) {
-                    draw_line(
-                        point_pair[0].x + grid_start.x,
-                        point_pair[0].y + grid_start.y,
-                        point_pair[1].x + grid_start.x,
-                        point_pair[1].y + grid_start.y,
-                        5.0,
-                        RED,
+                if !(unit_map
+                    .contains_key(&AxialCoord::pixel_to_axial(mouse_pos_unprojected, hex_size))
+                    && unit_map
+                        .get(&AxialCoord::pixel_to_axial(mouse_pos_unprojected, hex_size))
+                        .unwrap()
+                        .allegiance
+                        == Allegiance::Player)
+                {
+                    let mut points_to_draw_through: Vec<Vec2> = Vec::new();
+                    let coords_to_draw: Vec<AxialCoord> = find_path_dry_run(
+                        AxialCoord::pixel_to_axial(
+                            Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
+                            hex_size,
+                        ),
+                        &terrain_map,
+                        unit,
+                        &mut pathfinding_checked_hexes,
                     );
-                }
+                    for coord in coords_to_draw {
+                        points_to_draw_through.push(AxialCoord::axial_to_pixel(&coord, hex_size))
+                    }
+                    for point_pair in points_to_draw_through.windows(2) {
+                        draw_line(
+                            point_pair[0].x + grid_start.x,
+                            point_pair[0].y + grid_start.y,
+                            point_pair[1].x + grid_start.x,
+                            point_pair[1].y + grid_start.y,
+                            5.0,
+                            RED,
+                        );
+                    }
 
-                // round the corners
-                for point in points_to_draw_through {
-                    draw_circle(point.x + grid_start.x, point.y + grid_start.y, 2.5, RED);
+                    // round the corners
+                    for point in points_to_draw_through {
+                        draw_circle(point.x + grid_start.x, point.y + grid_start.y, 2.5, RED);
+                    }
                 }
             }
             // movement
@@ -164,11 +176,15 @@ async fn main() {
                     Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                     hex_size,
                 );
-                println!("clicked on hex: {:?}", clicked_hex);
-                unit.state = UnitState::Moving;
-                unit.target_hex_if_moving = Some(clicked_hex);
-                if unit.movement_points == 0.0 {
-                    unit.active_action = Action::Idle;
+                if !(unit_map.contains_key(&clicked_hex)
+                    && unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Player)
+                {
+                    println!("clicked on hex: {:?}", clicked_hex);
+                    unit.state = UnitState::Moving;
+                    unit.target_hex_if_moving = Some(clicked_hex);
+                    if unit.movement_points == 0.0 {
+                        unit.active_action = Action::Idle;
+                    }
                 }
             }
 
@@ -178,13 +194,24 @@ async fn main() {
                 }
             }
         }
+
+        // end turn (reset all MPs and stuff)
+        if is_key_pressed(KeyCode::Space) {
+            println!("turn done!");
+            for unit in &mut present_units {
+                unit.movement_points = 5.0;
+            }
+            turns_done += 1;
+        }
+        unit_map.clear();
+
         // camera off
         set_default_camera();
 
         // ui
         let movement_points_label = format!(
             "movement points: {}",
-            player_units[selected_unit_index.unwrap()].movement_points
+            present_units[selected_unit_index.unwrap()].movement_points
         );
         let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
 

@@ -26,7 +26,7 @@ and i want to add a lot of other stuff, eg
   - [x] hex grid rendering
   - [x] map generation
   - [x] unit pathfinding
-  - [ ] reworked map generation
+  - [x] reworked map rendering
   - [ ] unit combat
   
 - [ ] game mechanics
@@ -35,8 +35,10 @@ and i want to add a lot of other stuff, eg
   - [ ] border expansion
   - [ ] tech tree system
 
-- [ ] polish
+- [ ] 🇵🇱 and extras
   - [ ] menus
+  - [ ] custom seed inputs
+  - [ ] custom shape inputs
   - [ ] language support 
   - [ ] clean UI 
   - [ ] themeable UI
