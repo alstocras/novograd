@@ -2,16 +2,10 @@ mod camera_manipulation;
 mod combat;
 mod hex_utils;
 mod pathfinding;
+mod prelude;
 mod terrain_gen;
 mod types;
-use camera_manipulation::*;
-use combat::*;
-use hex_utils::*;
-use macroquad::prelude::*;
-use pathfinding::*;
-use std::collections::*;
-use terrain_gen::*;
-use types::*;
+use prelude::*;
 
 #[macroquad::main("Novograd")]
 async fn main() {
@@ -20,6 +14,7 @@ async fn main() {
     let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
 
     // unit related stuff
+    let mut index_you_will_not_unselect: usize = 0;
     let mut present_units: Vec<Unit> = Vec::new();
     present_units.push(Unit {
         position: AxialCoord::new(0, 0),
@@ -32,6 +27,7 @@ async fn main() {
         attack_power: 1.0,
         defence_power: 10.0,
         want_to_attack_tile: None,
+        is_selected_for_drawing: false,
     }); // absolute tank
     present_units.push(Unit {
         position: AxialCoord::new(0, 1),
@@ -44,6 +40,7 @@ async fn main() {
         attack_power: 10.0,
         defence_power: 1.0,
         want_to_attack_tile: None,
+        is_selected_for_drawing: false,
     }); // lightweight attacker
     present_units.push(Unit {
         position: AxialCoord::new(1, 0),
@@ -56,6 +53,7 @@ async fn main() {
         attack_power: 1.0,
         defence_power: 1.0,
         want_to_attack_tile: None,
+        is_selected_for_drawing: false,
     }); // also a tank
     let mut selected_unit_index: Option<usize> = None;
 
@@ -98,6 +96,7 @@ async fn main() {
             present_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
         } else if is_key_pressed(KeyCode::Escape) {
             present_units[selected_unit_index.unwrap()].active_action = Action::Idle;
+            present_units[selected_unit_index.unwrap()].is_selected_for_drawing = false;
         }
 
         // select all the units that can be automatically moved
@@ -112,8 +111,9 @@ async fn main() {
         }
 
         // manual selection
+
         for (index, unit) in &mut present_units.iter_mut().enumerate() {
-            if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
+            if is_mouse_button_pressed(MouseButton::Left) {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
                 if AxialCoord::pixel_to_axial(
                     Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
@@ -124,15 +124,23 @@ async fn main() {
                     unit.active_action = Action::Selected;
                     selected_unit_index = Some(index);
                     pathfinding_checked_hexes.clear();
+                    index_you_will_not_unselect = index;
+                    unit.is_selected_for_drawing = true;
                 }
+            }
+        }
+        for (index, unit) in &mut present_units.iter_mut().enumerate() {
+            if index != index_you_will_not_unselect {
+                unit.is_selected_for_drawing = false;
+                unit.active_action = Action::Idle;
             }
         }
 
         // drawing
         for unit in &mut present_units {
             unit_map.insert(unit.position, *unit);
-            draw_hex_grid(grid_start, hex_size, 3.0, &unit_map, &terrain_map);
         }
+        draw_hex_grid(grid_start, hex_size, 3.0, &unit_map, &terrain_map);
 
         for mut unit in &mut present_units {
             // show potential movement path
@@ -219,8 +227,6 @@ async fn main() {
             }
         }
 
-        // autoselect
-
         // handle attacks
         let mut defender_index: Option<usize> = None;
         let mut attacker_index: Option<usize> = None;
@@ -257,9 +263,6 @@ async fn main() {
             }
         }
 
-        // clear dead units
-        present_units.retain(|unit| unit.health > 0.0);
-
         // end turn (reset all MPs and stuff)
         if is_key_pressed(KeyCode::Space) {
             println!("turn done!");
@@ -268,9 +271,13 @@ async fn main() {
             }
             turns_done += 1;
         }
-        unit_map.clear();
 
-        // camera off
+        // ending processing
+        present_units.retain(|unit| unit.health > 0.0); // clear dead units
+        for unit in &mut present_units {
+            unit.want_to_attack_tile = None;
+        }
+        unit_map.clear();
         set_default_camera();
 
         // ui
@@ -278,16 +285,16 @@ async fn main() {
             "MP: {}",
             present_units[selected_unit_index.unwrap()].movement_points
         );
-        let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
+        let _movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
 
         let turn_label = format!("turn {}", turns_done);
-        let turn_label_dimen = measure_text(&turn_label, None, 50, 1.0);
+        let _turn_label_dimen = measure_text(&turn_label, None, 50, 1.0);
 
         let health_label = format!(
             "health: {}",
-            present_units[selected_unit_index.unwrap()].health
+            present_units[selected_unit_index.unwrap()].health.round()
         );
-        let health_label_dimen = measure_text(&health_label, None, 50, 1.0);
+        let _health_label_dimen = measure_text(&health_label, None, 50, 1.0);
 
         draw_text(&movement_points_label, 400.0, 400.0, 50.0, WHITE);
         draw_text(&turn_label, 400.0, 300.0, 50.0, WHITE);
