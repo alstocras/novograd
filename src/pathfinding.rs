@@ -57,8 +57,6 @@ pub fn find_path_and_move(
         } else {
             unit_to_move.movement_points -= 1.0;
         }
-    } else {
-        println!("cannot move!");
     }
 }
 

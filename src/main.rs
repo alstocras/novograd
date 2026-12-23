@@ -45,6 +45,20 @@ async fn main() {
         type_of_unit: UnitType::LightFastAttacker,
     });
     present_units.push(Unit {
+        position: AxialCoord::new(0, 2),
+        movement_points: 5.0,
+        state: UnitState::Idle,
+        target_hex_if_moving: None,
+        active_action: Action::Idle,
+        health: 20.0,
+        allegiance: Allegiance::Player,
+        attack_power: 10.0,
+        defence_power: 1.0,
+        want_to_attack_tile: None,
+        is_selected_for_drawing: false,
+        type_of_unit: UnitType::CityFounder,
+    });
+    present_units.push(Unit {
         position: AxialCoord::new(1, 0),
         movement_points: 5.0,
         state: UnitState::Idle,
