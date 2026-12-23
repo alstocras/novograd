@@ -123,6 +123,13 @@ async fn main() {
             }
         }
 
+        // remove every other selected unit
+        for unit in &mut present_units {
+            if selected_unit_index != None && !(unit.active_action == Action::MoveUnit) {
+                unit.active_action = Action::Idle;
+            }
+        }
+
         // drawing
         for unit in &mut present_units {
             unit_map.insert(unit.position, *unit);
