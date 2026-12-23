@@ -25,6 +25,7 @@ async fn main() {
         state: UnitState::Idle,
         target_hex_if_moving: None,
         active_action: Action::Idle,
+        health: 20.0,
     });
     player_units.push(Unit {
         position: AxialCoord::new(1, 0),
@@ -32,6 +33,7 @@ async fn main() {
         state: UnitState::Idle,
         target_hex_if_moving: None,
         active_action: Action::Idle,
+        health: 20.0,
     });
     let mut selected_unit_index: Option<usize> = None;
 

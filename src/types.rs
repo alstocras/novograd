@@ -20,10 +20,18 @@ pub struct Unit {
     pub state: UnitState,
     pub target_hex_if_moving: Option<AxialCoord>,
     pub active_action: Action,
+    pub health: f32,
+    pub allegiance: Allegiance,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum UnitState {
     Idle,
     Moving,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Allegiance {
+    Player,
+    Enemy,
 }
