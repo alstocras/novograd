@@ -48,6 +48,7 @@ pub fn draw_hex_grid(
     // units, etc
     for (coordinate, occupant) in unit_map.iter() {
         let colour_to_draw: Color;
+        let border_width: f32;
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
         if occupant.allegiance == Allegiance::Player {
             colour_to_draw = RED;
@@ -56,11 +57,16 @@ pub fn draw_hex_grid(
         } else {
             colour_to_draw = WHITE;
         }
+        if occupant.active_action == Action::Selected {
+            border_width = hex_border;
+        } else {
+            border_width = 0.0;
+        }
         draw_hexagon(
             draw_coordinate.x + grid_start_pos.x,
             draw_coordinate.y + grid_start_pos.y,
             hex_size - hex_border,
-            0.0,
+            border_width,
             false,
             WHITE,
             colour_to_draw,

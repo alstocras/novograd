@@ -125,8 +125,8 @@ async fn main() {
         // drawing
         for unit in &mut present_units {
             unit_map.insert(unit.position, *unit);
-            draw_hex_grid(grid_start, hex_size, 3.0, &unit_map, &terrain_map);
         }
+        draw_hex_grid(grid_start, hex_size, 3.0, &unit_map, &terrain_map);
 
         for mut unit in &mut present_units {
             // show potential movement path
@@ -212,8 +212,6 @@ async fn main() {
                 }
             }
         }
-
-        // autoselect
 
         // handle attacks
         let mut defender_index: Option<usize> = None;
