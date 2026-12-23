@@ -247,12 +247,14 @@ async fn main() {
                     &mut right_split[0],
                     &mut left_split[defender_index.unwrap()],
                 );
+                present_units[attacker_index.unwrap()].movement_points -= 1.0;
                 present_units[attacker_index.unwrap()].want_to_attack_tile = None;
             } else {
                 handle_attack(
                     &mut left_split[attacker_index.unwrap()],
                     &mut right_split[0],
                 );
+                present_units[attacker_index.unwrap()].movement_points -= 1.0;
                 present_units[attacker_index.unwrap()].want_to_attack_tile = None;
             }
         }
