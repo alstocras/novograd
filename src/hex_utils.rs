@@ -133,4 +133,11 @@ impl AxialCoord {
 
         AxialCoord::round_and_make_axial_coordinate(q, r)
     }
+
+    pub fn distance_to(self, other_hex: AxialCoord) -> i32 {
+        ((other_hex.q - self.q).abs()
+            + (other_hex.r - self.r)
+            + (other_hex.q + other_hex.r - self.q - self.r))
+            / 2
+    }
 }

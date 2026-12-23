@@ -1,9 +1,11 @@
 mod camera_manipulation;
+mod combat;
 mod hex_utils;
 mod pathfinding;
 mod terrain_gen;
 mod types;
 use camera_manipulation::*;
+use combat::*;
 use hex_utils::*;
 use macroquad::prelude::*;
 use pathfinding::*;
@@ -27,7 +29,10 @@ async fn main() {
         active_action: Action::Idle,
         health: 20.0,
         allegiance: Allegiance::Player,
-    });
+        attack_power: 1.0,
+        defence_power: 10.0,
+        want_to_attack_tile: None,
+    }); // absolute tank
     present_units.push(Unit {
         position: AxialCoord::new(0, 1),
         movement_points: 5.0,
@@ -36,16 +41,22 @@ async fn main() {
         active_action: Action::Idle,
         health: 20.0,
         allegiance: Allegiance::Player,
-    });
+        attack_power: 10.0,
+        defence_power: 1.0,
+        want_to_attack_tile: None,
+    }); // lightweight attacker
     present_units.push(Unit {
         position: AxialCoord::new(1, 0),
         movement_points: 5.0,
         state: UnitState::Idle,
         target_hex_if_moving: None,
         active_action: Action::Idle,
-        health: 20.0,
+        health: 5.0,
         allegiance: Allegiance::Enemy,
-    });
+        attack_power: 1.0,
+        defence_power: 1.0,
+        want_to_attack_tile: None,
+    }); // also a tank
     let mut selected_unit_index: Option<usize> = None;
 
     // camera inits
@@ -54,12 +65,11 @@ async fn main() {
     let mut camera_zoom: f32 = 1.0;
 
     // building the map
-    fill_terrain_procedurally(&mut terrain_map, 19171107);
+    fill_terrain_procedurally(&mut terrain_map, 18710318);
 
     // hex related inits
     let hex_size: f32 = 40.0;
     let grid_start: Vec2 = Vec2::new(0.0, 0.0);
-    let grid_end: Vec2 = Vec2::new(screen_width(), screen_height());
 
     // pathfinding related inits
     let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
@@ -92,21 +102,24 @@ async fn main() {
 
         // select all the units that can be automatically moved
         for (index, unit) in present_units.iter_mut().enumerate() {
-            if selected_unit_index == None && unit.state == UnitState::Idle {
+            if selected_unit_index == None
+                && unit.state == UnitState::Idle
+                && unit.allegiance == Allegiance::Player
+            {
                 selected_unit_index = Some(index);
+                pathfinding_checked_hexes.clear();
             }
         }
 
+        // manual selection
         for (index, unit) in &mut present_units.iter_mut().enumerate() {
             if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
                 if AxialCoord::pixel_to_axial(
-                    Vec2::new(
-                        mouse_pos_unprojected.x.clamp(grid_start.x, grid_end.x) - grid_start.x,
-                        mouse_pos_unprojected.y.clamp(grid_start.y, grid_end.y) - grid_start.y,
-                    ),
+                    Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                     hex_size,
                 ) == unit.position
+                    && unit.allegiance == Allegiance::Player
                 {
                     unit.active_action = Action::Selected;
                     selected_unit_index = Some(index);
@@ -163,7 +176,16 @@ async fn main() {
                     }
                 }
             }
-            // movement
+
+            if unit.state == UnitState::Moving {
+                if unit.position != unit.target_hex_if_moving.unwrap() {
+                    find_path_and_move(unit.target_hex_if_moving.unwrap(), &terrain_map, &mut unit);
+                }
+            }
+        }
+
+        // movement
+        for unit in &mut present_units {
             if is_mouse_button_pressed(MouseButton::Left) && unit.active_action == Action::MoveUnit
             {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
@@ -178,22 +200,65 @@ async fn main() {
                 );
                 if !(unit_map.contains_key(&clicked_hex)
                     && unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Player)
+                    && unit.movement_points > 0.0
                 {
                     println!("clicked on hex: {:?}", clicked_hex);
-                    unit.state = UnitState::Moving;
-                    unit.target_hex_if_moving = Some(clicked_hex);
+
                     if unit.movement_points == 0.0 {
                         unit.active_action = Action::Idle;
                     }
-                }
-            }
-
-            if unit.state == UnitState::Moving {
-                if unit.position != unit.target_hex_if_moving.unwrap() {
-                    find_path_and_move(unit.target_hex_if_moving.unwrap(), &terrain_map, &mut unit);
+                    if unit_map.get(&clicked_hex) != None {
+                        if unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Enemy {
+                            unit.want_to_attack_tile = Some(clicked_hex);
+                        }
+                    } else {
+                        unit.state = UnitState::Moving;
+                        unit.target_hex_if_moving = Some(clicked_hex);
+                    }
                 }
             }
         }
+
+        // autoselect
+
+        // handle attacks
+        let mut defender_index: Option<usize> = None;
+        let mut attacker_index: Option<usize> = None;
+        let mut attacker_target: Option<AxialCoord> = None;
+        for (index, unit) in &mut present_units.iter().enumerate() {
+            if unit.want_to_attack_tile != None {
+                attacker_index = Some(index);
+                attacker_target = unit.want_to_attack_tile;
+            }
+        }
+
+        if attacker_target != None {
+            defender_index = present_units
+                .iter()
+                .position(|unit| unit.position == attacker_target.unwrap());
+        }
+        if attacker_target != None && attacker_index != None && attacker_index != defender_index {
+            let bigger_between_attack_index_and_defend_index: usize =
+                attacker_index.unwrap().max(defender_index.unwrap());
+            let (left_split, right_split) =
+                present_units.split_at_mut(bigger_between_attack_index_and_defend_index);
+            if bigger_between_attack_index_and_defend_index == attacker_index.unwrap() {
+                handle_attack(
+                    &mut right_split[0],
+                    &mut left_split[defender_index.unwrap()],
+                );
+                present_units[attacker_index.unwrap()].want_to_attack_tile = None;
+            } else {
+                handle_attack(
+                    &mut left_split[attacker_index.unwrap()],
+                    &mut right_split[0],
+                );
+                present_units[attacker_index.unwrap()].want_to_attack_tile = None;
+            }
+        }
+
+        // clear dead units
+        present_units.retain(|unit| unit.health > 0.0);
 
         // end turn (reset all MPs and stuff)
         if is_key_pressed(KeyCode::Space) {
@@ -210,7 +275,7 @@ async fn main() {
 
         // ui
         let movement_points_label = format!(
-            "movement points: {}",
+            "MP: {}",
             present_units[selected_unit_index.unwrap()].movement_points
         );
         let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
@@ -218,8 +283,15 @@ async fn main() {
         let turn_label = format!("turn {}", turns_done);
         let turn_label_dimen = measure_text(&turn_label, None, 50, 1.0);
 
+        let health_label = format!(
+            "health: {}",
+            present_units[selected_unit_index.unwrap()].health
+        );
+        let health_label_dimen = measure_text(&health_label, None, 50, 1.0);
+
         draw_text(&movement_points_label, 400.0, 400.0, 50.0, WHITE);
         draw_text(&turn_label, 400.0, 300.0, 50.0, WHITE);
+        draw_text(&health_label, 400.0, 200.0, 50.0, WHITE);
 
         next_frame().await
     }
