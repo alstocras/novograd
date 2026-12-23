@@ -65,7 +65,7 @@ async fn main() {
     let mut camera_zoom: f32 = 1.0;
 
     // building the map
-    fill_terrain_procedurally(&mut terrain_map, 19171107);
+    fill_terrain_procedurally(&mut terrain_map, 18710318);
 
     // hex related inits
     let hex_size: f32 = 40.0;
@@ -107,9 +107,11 @@ async fn main() {
                 && unit.allegiance == Allegiance::Player
             {
                 selected_unit_index = Some(index);
+                pathfinding_checked_hexes.clear();
             }
         }
 
+        // manual selection
         for (index, unit) in &mut present_units.iter_mut().enumerate() {
             if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
@@ -122,13 +124,6 @@ async fn main() {
                     selected_unit_index = Some(index);
                     pathfinding_checked_hexes.clear();
                 }
-            }
-        }
-
-        // remove every other selected unit
-        for unit in &mut present_units {
-            if selected_unit_index == None && !(unit.active_action == Action::MoveUnit) {
-                unit.active_action = Action::Idle;
             }
         }
 
@@ -223,6 +218,8 @@ async fn main() {
             }
         }
 
+        // autoselect
+
         // handle attacks
         let mut defender_index: Option<usize> = None;
         let mut attacker_index: Option<usize> = None;
@@ -239,10 +236,7 @@ async fn main() {
                 .iter()
                 .position(|unit| unit.position == attacker_target.unwrap());
         }
-        if attacker_index == defender_index {
-            println!("cannot attack yourself");
-        }
-        if attacker_target != None && attacker_index != None {
+        if attacker_target != None && attacker_index != None && attacker_index != defender_index {
             let bigger_between_attack_index_and_defend_index: usize =
                 attacker_index.unwrap().max(defender_index.unwrap());
             let (left_split, right_split) =
@@ -280,7 +274,7 @@ async fn main() {
 
         // ui
         let movement_points_label = format!(
-            "movement points: {}",
+            "MP: {}",
             present_units[selected_unit_index.unwrap()].movement_points
         );
         let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
