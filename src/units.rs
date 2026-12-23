@@ -11,6 +11,7 @@ pub enum Action {
 pub struct Unit {
     pub position: AxialCoord,
     pub movement_points: f32,
+    pub max_movement_points: f32,
     pub state: UnitState,
     pub target_hex_if_moving: Option<AxialCoord>,
     pub active_action: Action,
@@ -40,4 +41,37 @@ pub enum UnitType {
     CityFounder,
     BigArmourDefender,
     LightFastAttacker,
+}
+
+pub fn init_unit_based_on_type(input_unit: &mut Unit) {
+    let attack_power: f32;
+    let defence_power: f32;
+    let health: f32;
+    let max_movement_points: f32;
+
+    match input_unit.type_of_unit {
+        UnitType::CityFounder => {
+            attack_power = 0.0;
+            defence_power = 1.0;
+            health = 20.0;
+            max_movement_points = 2.0;
+        }
+        UnitType::BigArmourDefender => {
+            attack_power = 1.0;
+            defence_power = 10.0;
+            health = 30.0;
+            max_movement_points = 1.0;
+        }
+        UnitType::LightFastAttacker => {
+            attack_power = 10.0;
+            defence_power = 1.0;
+            health = 15.0;
+            max_movement_points = 5.0;
+        }
+    };
+    input_unit.movement_points = max_movement_points;
+    input_unit.max_movement_points = max_movement_points;
+    input_unit.health = health;
+    input_unit.attack_power = attack_power;
+    input_unit.defence_power = defence_power;
 }

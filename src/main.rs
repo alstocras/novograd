@@ -29,6 +29,7 @@ async fn main() {
         want_to_attack_tile: None,
         is_selected_for_drawing: false,
         type_of_unit: UnitType::BigArmourDefender,
+        max_movement_points: 5.0,
     });
     present_units.push(Unit {
         position: AxialCoord::new(0, 1),
@@ -43,6 +44,7 @@ async fn main() {
         want_to_attack_tile: None,
         is_selected_for_drawing: false,
         type_of_unit: UnitType::LightFastAttacker,
+        max_movement_points: 5.0,
     });
     present_units.push(Unit {
         position: AxialCoord::new(0, 2),
@@ -57,6 +59,7 @@ async fn main() {
         want_to_attack_tile: None,
         is_selected_for_drawing: false,
         type_of_unit: UnitType::CityFounder,
+        max_movement_points: 5.0,
     });
     present_units.push(Unit {
         position: AxialCoord::new(1, 0),
@@ -71,8 +74,14 @@ async fn main() {
         want_to_attack_tile: None,
         is_selected_for_drawing: false,
         type_of_unit: UnitType::BigArmourDefender,
+        max_movement_points: 5.0,
     });
     let mut selected_unit_index: Option<usize> = None;
+
+    // modify units
+    for unit in &mut present_units {
+        init_unit_based_on_type(unit);
+    }
 
     // camera inits
     let mut camera: Camera2D;
