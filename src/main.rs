@@ -1,9 +1,11 @@
 mod camera_manipulation;
+mod combat;
 mod hex_utils;
 mod pathfinding;
 mod terrain_gen;
 mod types;
 use camera_manipulation::*;
+use combat::*;
 use hex_utils::*;
 use macroquad::prelude::*;
 use pathfinding::*;
@@ -27,7 +29,9 @@ async fn main() {
         active_action: Action::Idle,
         health: 20.0,
         allegiance: Allegiance::Player,
-    });
+        attack_power: 1.0,
+        defence_power: 10.0,
+    }); // absolute tank
     present_units.push(Unit {
         position: AxialCoord::new(0, 1),
         movement_points: 5.0,
@@ -36,7 +40,9 @@ async fn main() {
         active_action: Action::Idle,
         health: 20.0,
         allegiance: Allegiance::Player,
-    });
+        attack_power: 10.0,
+        defence_power: 1.0,
+    }); // lightweight attacker
     present_units.push(Unit {
         position: AxialCoord::new(1, 0),
         movement_points: 5.0,
@@ -45,7 +51,9 @@ async fn main() {
         active_action: Action::Idle,
         health: 20.0,
         allegiance: Allegiance::Enemy,
-    });
+        attack_power: 1.0,
+        defence_power: 10.0,
+    }); // also a tank
     let mut selected_unit_index: Option<usize> = None;
 
     // camera inits
@@ -161,6 +169,8 @@ async fn main() {
                     for point in points_to_draw_through {
                         draw_circle(point.x + grid_start.x, point.y + grid_start.y, 2.5, RED);
                     }
+
+                    // attacking
                 }
             }
             // movement

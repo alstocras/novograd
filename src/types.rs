@@ -22,6 +22,8 @@ pub struct Unit {
     pub active_action: Action,
     pub health: f32,
     pub allegiance: Allegiance,
+    pub attack_power: f32,
+    pub defence_power: f32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
