@@ -22,12 +22,12 @@ and i want to add a lot of other stuff, eg
 
 ## roadmap
 
-- [ ] game core
+- [x] game core
   - [x] hex grid rendering
   - [x] map generation
   - [x] unit pathfinding
   - [x] reworked map rendering
-  - [ ] unit combat
+  - [x] unit combat
   
 - [ ] game mechanics
   - [ ] city founding
@@ -46,7 +46,8 @@ and i want to add a lot of other stuff, eg
   - [ ] potential lua modding????!!!??!?!??!?!
 
 - [ ] hard late stuff
-  - [ ] multiplayer
+  - [ ] you need to assemble factories and plan out each city, like a mini factory management game per city
   - [ ] play against AI
+  - [ ] multiplayer
   - [ ] more planets
   - [ ] make your own maps
