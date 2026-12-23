@@ -275,16 +275,16 @@ async fn main() {
             "MP: {}",
             present_units[selected_unit_index.unwrap()].movement_points
         );
-        let movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
+        let _movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
 
         let turn_label = format!("turn {}", turns_done);
-        let turn_label_dimen = measure_text(&turn_label, None, 50, 1.0);
+        let _turn_label_dimen = measure_text(&turn_label, None, 50, 1.0);
 
         let health_label = format!(
             "health: {}",
             present_units[selected_unit_index.unwrap()].health
         );
-        let health_label_dimen = measure_text(&health_label, None, 50, 1.0);
+        let _health_label_dimen = measure_text(&health_label, None, 50, 1.0);
 
         draw_text(&movement_points_label, 400.0, 400.0, 50.0, WHITE);
         draw_text(&turn_label, 400.0, 300.0, 50.0, WHITE);
