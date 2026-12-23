@@ -52,7 +52,7 @@ async fn main() {
         health: 20.0,
         allegiance: Allegiance::Enemy,
         attack_power: 1.0,
-        defence_power: 10.0,
+        defence_power: 1.0,
     }); // also a tank
     let mut selected_unit_index: Option<usize> = None;
 
@@ -169,8 +169,6 @@ async fn main() {
                     for point in points_to_draw_through {
                         draw_circle(point.x + grid_start.x, point.y + grid_start.y, 2.5, RED);
                     }
-
-                    // attacking
                 }
             }
             // movement
@@ -195,10 +193,11 @@ async fn main() {
                     if unit.movement_points == 0.0 {
                         unit.active_action = Action::Idle;
                     }
+                    // attacking
                     if unit_map.get(&clicked_hex) != None {
                         if unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Enemy {
                             let mut defender = *unit_map.get(&clicked_hex).unwrap();
-                            println!("ATTACKING {:?} using {:?}!", unit, defender);
+                            println!("ATTACKING {:#?} using {:#?}!", unit, defender);
                             handle_attack(unit, &mut defender);
                         }
                     }
