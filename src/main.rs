@@ -280,7 +280,7 @@ async fn main() {
 
         let health_label = format!(
             "health: {}",
-            present_units[selected_unit_index.unwrap()].health
+            present_units[selected_unit_index.unwrap()].health.round()
         );
         let _health_label_dimen = measure_text(&health_label, None, 50, 1.0);
 
