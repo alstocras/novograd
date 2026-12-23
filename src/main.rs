@@ -112,10 +112,7 @@ async fn main() {
             if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
                 if AxialCoord::pixel_to_axial(
-                    Vec2::new(
-                        mouse_pos_unprojected.x.clamp(grid_start.x, grid_end.x) - grid_start.x,
-                        mouse_pos_unprojected.y.clamp(grid_start.y, grid_end.y) - grid_start.y,
-                    ),
+                    Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                     hex_size,
                 ) == unit.position
                 {
@@ -217,9 +214,6 @@ async fn main() {
 
         // clear dead units
         present_units.retain(|unit| unit.health > 0.0);
-        if selected_unit_index != None && selected_unit_index != Some(0) {
-            selected_unit_index = Some(selected_unit_index.unwrap() - 1);
-        }
 
         // end turn (reset all MPs and stuff)
         if is_key_pressed(KeyCode::Space) {
