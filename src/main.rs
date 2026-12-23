@@ -52,7 +52,7 @@ async fn main() {
         health: 20.0,
         allegiance: Allegiance::Enemy,
         attack_power: 1.0,
-        defence_power: 10.0,
+        defence_power: 1.0,
     }); // also a tank
     let mut selected_unit_index: Option<usize> = None;
 
