@@ -119,6 +119,7 @@ async fn main() {
                     Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                     hex_size,
                 ) == unit.position
+                    && unit.allegiance == Allegiance::Player
                 {
                     unit.active_action = Action::Selected;
                     selected_unit_index = Some(index);
