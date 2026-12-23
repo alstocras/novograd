@@ -1,7 +1,4 @@
-use crate::hex_utils::*;
-use crate::types::*;
-use macroquad::prelude::*;
-use std::collections::*;
+use crate::prelude::*;
 
 pub fn find_path_and_move(
     end_coord: AxialCoord,

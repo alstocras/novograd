@@ -2,16 +2,10 @@ mod camera_manipulation;
 mod combat;
 mod hex_utils;
 mod pathfinding;
+mod prelude;
 mod terrain_gen;
 mod types;
-use camera_manipulation::*;
-use combat::*;
-use hex_utils::*;
-use macroquad::prelude::*;
-use pathfinding::*;
-use std::collections::*;
-use terrain_gen::*;
-use types::*;
+use prelude::*;
 
 #[macroquad::main("Novograd")]
 async fn main() {

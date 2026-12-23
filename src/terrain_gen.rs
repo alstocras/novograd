@@ -1,6 +1,4 @@
-use crate::hex_utils::*;
-use macroquad::prelude::*;
-use std::collections::*;
+use crate::prelude::*;
 
 // hardcoded primes for hashing (from planetmath.org/goodhashtableprimes)
 const PRIME_1: u64 = 196613;

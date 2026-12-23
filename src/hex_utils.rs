@@ -1,6 +1,4 @@
-use crate::types::*;
-use macroquad::prelude::*;
-use std::collections::*;
+use crate::prelude::*;
 
 // little wrapper function to draw the entire grid
 pub fn draw_hex_grid(

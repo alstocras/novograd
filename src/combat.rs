@@ -1,5 +1,4 @@
-use crate::types::*;
-use fastrand::*;
+use crate::prelude::*;
 
 pub fn handle_attack(attacker: &mut Unit, defender: &mut Unit) {
     if defender.health > 0.0 && attacker.health > 0.0 {
