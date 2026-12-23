@@ -106,15 +106,6 @@ async fn main() {
             }
         }
 
-        // end turn (reset all MPs and stuff)
-        if is_key_pressed(KeyCode::Space) {
-            println!("turn done!");
-            for unit in &mut present_units {
-                unit.movement_points = 5.0;
-            }
-            turns_done += 1;
-        }
-
         // drawing
         for unit in &mut present_units {
             unit_map.insert(unit.position, *unit);
@@ -168,11 +159,13 @@ async fn main() {
                     Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                     hex_size,
                 );
-                println!("clicked on hex: {:?}", clicked_hex);
-                unit.state = UnitState::Moving;
-                unit.target_hex_if_moving = Some(clicked_hex);
-                if unit.movement_points == 0.0 {
-                    unit.active_action = Action::Idle;
+                if !unit_map.contains_key(&clicked_hex) {
+                    println!("clicked on hex: {:?}", clicked_hex);
+                    unit.state = UnitState::Moving;
+                    unit.target_hex_if_moving = Some(clicked_hex);
+                    if unit.movement_points == 0.0 {
+                        unit.active_action = Action::Idle;
+                    }
                 }
             }
 
@@ -182,6 +175,16 @@ async fn main() {
                 }
             }
         }
+
+        // end turn (reset all MPs and stuff)
+        if is_key_pressed(KeyCode::Space) {
+            println!("turn done!");
+            for unit in &mut present_units {
+                unit.movement_points = 5.0;
+            }
+            turns_done += 1;
+        }
+
         // camera off
         set_default_camera();
 
