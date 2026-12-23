@@ -111,14 +111,18 @@ async fn main() {
             unit_map.insert(unit.position, *unit);
             draw_hex_grid(grid_start, hex_size, 3.0, &unit_map, &terrain_map);
         }
-        unit_map.clear();
 
         for mut unit in &mut present_units {
             // show potential movement path
             if unit.active_action == Action::MoveUnit {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
-                if !unit_map
+                if !(unit_map
                     .contains_key(&AxialCoord::pixel_to_axial(mouse_pos_unprojected, hex_size))
+                    && unit_map
+                        .get(&AxialCoord::pixel_to_axial(mouse_pos_unprojected, hex_size))
+                        .unwrap()
+                        .allegiance
+                        == Allegiance::Player)
                 {
                     let mut points_to_draw_through: Vec<Vec2> = Vec::new();
                     let coords_to_draw: Vec<AxialCoord> = find_path_dry_run(
@@ -188,6 +192,7 @@ async fn main() {
             }
             turns_done += 1;
         }
+        unit_map.clear();
 
         // camera off
         set_default_camera();
