@@ -49,7 +49,7 @@ async fn main() {
         state: UnitState::Idle,
         target_hex_if_moving: None,
         active_action: Action::Idle,
-        health: 20.0,
+        health: 5.0,
         allegiance: Allegiance::Enemy,
         attack_power: 1.0,
         defence_power: 1.0,
