@@ -7,7 +7,7 @@ pub fn draw_hex_grid(
     grid_start_pos: Vec2,
     hex_size: f32,
     hex_border: f32,
-    object_map: &HashMap<AxialCoord, TileOccupant>,
+    unit_map: &HashMap<AxialCoord, Unit>,
     terrain_map: &HashMap<AxialCoord, i32>,
 ) {
     // terrain
@@ -48,19 +48,25 @@ pub fn draw_hex_grid(
         }
     }
     // units, etc
-    for (coordinate, occupant) in object_map.iter() {
+    for (coordinate, occupant) in unit_map.iter() {
+        let colour_to_draw: Color;
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
-        match occupant {
-            TileOccupant::Unit => draw_hexagon(
-                draw_coordinate.x + grid_start_pos.x,
-                draw_coordinate.y + grid_start_pos.y,
-                hex_size - hex_border,
-                0.0,
-                false,
-                WHITE,
-                RED,
-            ),
+        if occupant.allegiance == Allegiance::Player {
+            colour_to_draw = RED;
+        } else if occupant.allegiance == Allegiance::Enemy {
+            colour_to_draw = YELLOW;
+        } else {
+            colour_to_draw = WHITE;
         }
+        draw_hexagon(
+            draw_coordinate.x + grid_start_pos.x,
+            draw_coordinate.y + grid_start_pos.y,
+            hex_size - hex_border,
+            0.0,
+            false,
+            WHITE,
+            colour_to_draw,
+        );
     }
 }
 
