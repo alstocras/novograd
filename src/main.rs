@@ -167,7 +167,9 @@ async fn main() {
                     Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                     hex_size,
                 );
-                if !unit_map.contains_key(&clicked_hex) {
+                if !(unit_map.contains_key(&clicked_hex)
+                    && unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Player)
+                {
                     println!("clicked on hex: {:?}", clicked_hex);
                     unit.state = UnitState::Moving;
                     unit.target_hex_if_moving = Some(clicked_hex);
