@@ -204,6 +204,7 @@ async fn main() {
                 );
                 if !(unit_map.contains_key(&clicked_hex)
                     && unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Player)
+                    && unit.movement_points > 0.0
                 {
                     println!("clicked on hex: {:?}", clicked_hex);
 
@@ -221,7 +222,7 @@ async fn main() {
         }
 
         // handle attacks
-        let defender_index: Option<usize>;
+        let mut defender_index: Option<usize> = None;
         let mut attacker_index: Option<usize> = None;
         let mut attacker_target: Option<AxialCoord> = None;
         for (index, unit) in &mut present_units.iter().enumerate() {
@@ -235,6 +236,8 @@ async fn main() {
             defender_index = present_units
                 .iter()
                 .position(|unit| unit.position == attacker_target.unwrap());
+        }
+        if attacker_target != None && attacker_index != None {
             let bigger_between_attack_index_and_defend_index: usize =
                 attacker_index.unwrap().max(defender_index.unwrap());
             let (left_split, right_split) =
@@ -243,12 +246,14 @@ async fn main() {
                 handle_attack(
                     &mut right_split[0],
                     &mut left_split[defender_index.unwrap()],
-                )
+                );
+                present_units[attacker_index.unwrap()].want_to_attack_tile = None;
             } else {
                 handle_attack(
                     &mut left_split[attacker_index.unwrap()],
                     &mut right_split[0],
-                )
+                );
+                present_units[attacker_index.unwrap()].want_to_attack_tile = None;
             }
         }
 
