@@ -8,9 +8,9 @@ pub fn handle_panning(camera_position: &mut Vec2, camera: &Camera2D) {
     }
 }
 
-pub fn handle_zooming(camera_zoom: &mut f32, camera_position: &mut Vec2, camera: &mut Camera2D) {
+pub fn handle_zooming(camera_zoom: &mut f32, camera_position: &mut Vec2) {
     let (_wheel_x, wheel_y) = mouse_wheel();
-    let mut old_zoom: f32 = *camera_zoom;
+    let old_zoom: f32 = *camera_zoom;
     let mouse_pos_screen: Vec2 = Vec2::from(mouse_position());
 
     if wheel_y != 0.0 {

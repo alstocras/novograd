@@ -1,12 +1,14 @@
 mod camera_manipulation;
 mod hex_utils;
 mod pathfinding;
+mod terrain_gen;
 mod types;
 use camera_manipulation::*;
 use hex_utils::*;
-use macroquad::{experimental::camera::mouse, prelude::*};
+use macroquad::prelude::*;
 use pathfinding::*;
 use std::collections::*;
+use terrain_gen::*;
 use types::*;
 
 #[macroquad::main("Novograd")]
@@ -39,12 +41,7 @@ async fn main() {
     let mut camera_zoom: f32 = 1.0;
 
     // building the map
-    terrain_map.insert(AxialCoord::new(1, 1), 2); // mountains
-    terrain_map.insert(AxialCoord::new(1, 2), 2); // mountains
-    terrain_map.insert(AxialCoord::new(1, 3), 2); // mountains
-    terrain_map.insert(AxialCoord::new(1, 4), 2); // mountains
-    terrain_map.insert(AxialCoord::new(1, 5), 2); // mountains
-    terrain_map.insert(AxialCoord::new(3, 3), i16::MAX as i32); // water (impassable)
+    fill_terrain_procedurally(&mut terrain_map, 19171107);
 
     // hex related inits
     let hex_size: f32 = 40.0;
@@ -59,7 +56,7 @@ async fn main() {
 
     loop {
         // camera movement
-        let mut camera_rect = Rect::new(
+        let camera_rect = Rect::new(
             camera_position.x,
             camera_position.y,
             screen_width() / camera_zoom,
@@ -68,7 +65,7 @@ async fn main() {
         camera = Camera2D::from_display_rect(camera_rect);
         camera.zoom.y = -camera.zoom.y;
         handle_panning(&mut camera_position, &camera);
-        handle_zooming(&mut camera_zoom, &mut camera_position, &mut camera);
+        handle_zooming(&mut camera_zoom, &mut camera_position);
 
         // camera start
         set_camera(&camera);
@@ -117,16 +114,7 @@ async fn main() {
         // drawing
         for unit in &mut player_units {
             occupant_map.insert(unit.position, TileOccupant::Unit);
-            draw_hex_grid(
-                grid_start,
-                grid_end,
-                hex_size,
-                3.0,
-                BLACK,
-                WHITE,
-                &occupant_map,
-                &terrain_map,
-            );
+            draw_hex_grid(grid_start, hex_size, 3.0, &occupant_map, &terrain_map);
         }
         occupant_map.clear();
 
@@ -137,10 +125,7 @@ async fn main() {
                 let mut points_to_draw_through: Vec<Vec2> = Vec::new();
                 let coords_to_draw: Vec<AxialCoord> = find_path_dry_run(
                     AxialCoord::pixel_to_axial(
-                        Vec2::new(
-                            mouse_pos_unprojected.x.clamp(grid_start.x, grid_end.x) - grid_start.x,
-                            mouse_pos_unprojected.y.clamp(grid_start.y, grid_end.y) - grid_start.y,
-                        ),
+                        Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                         hex_size,
                     ),
                     &terrain_map,
@@ -176,10 +161,7 @@ async fn main() {
                     mouse_pos_unprojected.x, mouse_pos_unprojected.y
                 );
                 let clicked_hex = AxialCoord::pixel_to_axial(
-                    Vec2::new(
-                        mouse_pos_unprojected.x.clamp(grid_start.x, grid_end.x) - grid_start.x,
-                        mouse_pos_unprojected.y.clamp(grid_start.y, grid_end.y) - grid_start.y,
-                    ),
+                    Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                     hex_size,
                 );
                 println!("clicked on hex: {:?}", clicked_hex);

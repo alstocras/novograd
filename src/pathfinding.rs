@@ -23,26 +23,27 @@ pub fn find_path_and_move(
             unit_to_move.position.r + neighbour_vector.r,
         );
 
-        // calculate the s part (from the axials)
-        let neighbour_s = -neighbour.q - neighbour.r;
-        let target_s = -end_coord.q - end_coord.r;
+        if terrain.contains_key(&neighbour) {
+            // calculate the s part (from the axials)
+            let neighbour_s = -neighbour.q - neighbour.r;
+            let target_s = -end_coord.q - end_coord.r;
 
-        // get diffs (distance)
-        let q_diff = (end_coord.q - neighbour.q).abs();
-        let r_diff = (end_coord.r - neighbour.r).abs();
-        let s_diff = (target_s - neighbour_s).abs();
+            // get diffs (distance)
+            let q_diff = (end_coord.q - neighbour.q).abs();
+            let r_diff = (end_coord.r - neighbour.r).abs();
+            let s_diff = (target_s - neighbour_s).abs();
 
-        // score calc
-        let largest_diff = q_diff.max(r_diff).max(s_diff);
-        let tile_cost = terrain.get(&neighbour);
-        let score: i32;
-        if tile_cost != None {
-            score = largest_diff + tile_cost.unwrap();
-        } else {
-            score = largest_diff + 1;
+            // score calc
+            let largest_diff = q_diff.max(r_diff).max(s_diff);
+            let tile_cost = terrain.get(&neighbour);
+            let score: i32;
+            if tile_cost != None {
+                score = largest_diff + tile_cost.unwrap();
+            } else {
+                score = largest_diff + 1;
+            }
+            dist_and_coord_cost_map.insert(neighbour, score);
         }
-        println!("tile: {:?} with score: {}", neighbour, score);
-        dist_and_coord_cost_map.insert(neighbour, score);
     }
     let mut best_score: i32 = i32::MAX;
     let mut best_tile: AxialCoord = AxialCoord::new(0, 0);
@@ -93,25 +94,27 @@ pub fn find_path_dry_run(
                     current_tile.r + neighbour_vector.r,
                 );
 
-                // calculate the s part (from the axials)
-                let neighbour_s = -neighbour.q - neighbour.r;
-                let target_s = -end_coord.q - end_coord.r;
+                if terrain.contains_key(&neighbour) {
+                    // calculate the s part (from the axials)
+                    let neighbour_s = -neighbour.q - neighbour.r;
+                    let target_s = -end_coord.q - end_coord.r;
 
-                // get diffs (distance)
-                let q_diff = (end_coord.q - neighbour.q).abs();
-                let r_diff = (end_coord.r - neighbour.r).abs();
-                let s_diff = (target_s - neighbour_s).abs();
+                    // get diffs (distance)
+                    let q_diff = (end_coord.q - neighbour.q).abs();
+                    let r_diff = (end_coord.r - neighbour.r).abs();
+                    let s_diff = (target_s - neighbour_s).abs();
 
-                // score calc
-                let largest_diff = q_diff.max(r_diff).max(s_diff);
-                let tile_cost = terrain.get(&neighbour);
-                let score: i32;
-                if tile_cost != None {
-                    score = largest_diff + tile_cost.unwrap();
-                } else {
-                    score = largest_diff + 1;
+                    // score calc
+                    let largest_diff = q_diff.max(r_diff).max(s_diff);
+                    let tile_cost = terrain.get(&neighbour);
+                    let score: i32;
+                    if tile_cost != None {
+                        score = largest_diff + tile_cost.unwrap();
+                    } else {
+                        score = largest_diff + 1;
+                    }
+                    dist_and_coord_cost_map.insert(neighbour, score);
                 }
-                dist_and_coord_cost_map.insert(neighbour, score);
             }
             let mut best_score: i32 = i32::MAX;
             let mut best_tile: AxialCoord = AxialCoord::new(0, 0);

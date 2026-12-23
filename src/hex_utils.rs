@@ -5,45 +5,11 @@ use std::collections::*;
 // little wrapper function to draw the entire grid
 pub fn draw_hex_grid(
     grid_start_pos: Vec2,
-    grid_end_pos: Vec2,
     hex_size: f32,
     hex_border: f32,
-    inner_colour: Color,
-    _outer_colour: Color,
     object_map: &HashMap<AxialCoord, TileOccupant>,
     terrain_map: &HashMap<AxialCoord, i32>,
 ) {
-    let mut hex_centre: Vec2 = grid_start_pos;
-    let mut y_offset: f32;
-
-    let mut hexes_travelled_on_x: u32 = 0; // ensures we alternate offsets properly
-
-    // actual grid
-    while hex_centre.x < grid_end_pos.x {
-        hex_centre.y = grid_start_pos.y;
-
-        while hex_centre.y < grid_end_pos.y {
-            if hexes_travelled_on_x % 2 != 0 {
-                y_offset = (hex_size * (3.0_f32).sqrt()) / 2.0;
-            } else {
-                y_offset = 0.0;
-            }
-
-            draw_hexagon(
-                hex_centre.x,
-                hex_centre.y + y_offset,
-                hex_size - hex_border,
-                hex_border,
-                false,
-                inner_colour,
-                GREEN,
-            );
-            hex_centre.y += (3.0_f32).sqrt() * hex_size;
-        }
-        hex_centre.x += 1.5 * hex_size;
-        hexes_travelled_on_x += 1;
-    }
-
     // terrain
     for (coordinate, terrain_cost) in terrain_map.iter() {
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
