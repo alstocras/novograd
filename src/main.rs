@@ -195,10 +195,12 @@ async fn main() {
                     if unit.movement_points == 0.0 {
                         unit.active_action = Action::Idle;
                     }
-                    if unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Enemy {
-                        let mut defender = *unit_map.get(&clicked_hex).unwrap();
-                        println!("ATTACKING {:?} using {:?}!", unit, defender);
-                        handle_attack(unit, &mut defender);
+                    if unit_map.get(&clicked_hex) != None {
+                        if unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Enemy {
+                            let mut defender = *unit_map.get(&clicked_hex).unwrap();
+                            println!("ATTACKING {:?} using {:?}!", unit, defender);
+                            handle_attack(unit, &mut defender);
+                        }
                     }
                 }
             }
