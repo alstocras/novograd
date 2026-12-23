@@ -196,8 +196,8 @@ async fn main() {
                         unit.active_action = Action::Idle;
                     }
                     if unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Enemy {
-                        println!("ATTACKING!!");
                         let mut defender = *unit_map.get(&clicked_hex).unwrap();
+                        println!("ATTACKING {:?} using {:?}!", unit, defender);
                         handle_attack(unit, &mut defender);
                     }
                 }
@@ -212,6 +212,9 @@ async fn main() {
 
         // clear dead units
         present_units.retain(|unit| unit.health > 0.0);
+        if selected_unit_index != None && selected_unit_index != Some(0) {
+            selected_unit_index = Some(selected_unit_index.unwrap() - 1);
+        }
 
         // end turn (reset all MPs and stuff)
         if is_key_pressed(KeyCode::Space) {
