@@ -52,7 +52,7 @@ async fn main() {
         health: 20.0,
         allegiance: Allegiance::Enemy,
         attack_power: 1.0,
-        defence_power: 1.0,
+        defence_power: 10.0,
     }); // also a tank
     let mut selected_unit_index: Option<usize> = None;
 
@@ -100,7 +100,10 @@ async fn main() {
 
         // select all the units that can be automatically moved
         for (index, unit) in present_units.iter_mut().enumerate() {
-            if selected_unit_index == None && unit.state == UnitState::Idle {
+            if selected_unit_index == None
+                && unit.state == UnitState::Idle
+                && unit.allegiance == Allegiance::Player
+            {
                 selected_unit_index = Some(index);
             }
         }
@@ -241,8 +244,15 @@ async fn main() {
         let turn_label = format!("turn {}", turns_done);
         let turn_label_dimen = measure_text(&turn_label, None, 50, 1.0);
 
+        let health_label = format!(
+            "health: {}",
+            present_units[selected_unit_index.unwrap()].health
+        );
+        let health_label_dimen = measure_text(&health_label, None, 50, 1.0);
+
         draw_text(&movement_points_label, 400.0, 400.0, 50.0, WHITE);
         draw_text(&turn_label, 400.0, 300.0, 50.0, WHITE);
+        draw_text(&health_label, 400.0, 200.0, 50.0, WHITE);
 
         next_frame().await
     }
