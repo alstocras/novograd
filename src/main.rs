@@ -127,7 +127,7 @@ async fn main() {
 
         // remove every other selected unit
         for unit in &mut present_units {
-            if selected_unit_index != None && !(unit.active_action == Action::MoveUnit) {
+            if selected_unit_index == None && !(unit.active_action == Action::MoveUnit) {
                 unit.active_action = Action::Idle;
             }
         }
@@ -206,13 +206,15 @@ async fn main() {
                     && unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Player)
                 {
                     println!("clicked on hex: {:?}", clicked_hex);
-                    unit.state = UnitState::Moving;
-                    unit.target_hex_if_moving = Some(clicked_hex);
+
                     if unit.movement_points == 0.0 {
                         unit.active_action = Action::Idle;
                     }
                     if unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Enemy {
                         unit.want_to_attack_tile = Some(clicked_hex);
+                    } else {
+                        unit.state = UnitState::Moving;
+                        unit.target_hex_if_moving = Some(clicked_hex);
                     }
                 }
             }
@@ -239,13 +241,13 @@ async fn main() {
                 present_units.split_at_mut(bigger_between_attack_index_and_defend_index);
             if bigger_between_attack_index_and_defend_index == attacker_index.unwrap() {
                 handle_attack(
-                    &mut left_split[attacker_index.unwrap()],
                     &mut right_split[0],
+                    &mut left_split[defender_index.unwrap()],
                 )
             } else {
                 handle_attack(
+                    &mut left_split[attacker_index.unwrap()],
                     &mut right_split[0],
-                    &mut left_split[defender_index.unwrap()],
                 )
             }
         }
@@ -267,6 +269,7 @@ async fn main() {
         set_default_camera();
 
         // ui
+        selected_unit_index = Some(0);
         let movement_points_label = format!(
             "movement points: {}",
             present_units[selected_unit_index.unwrap()].movement_points
