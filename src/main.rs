@@ -113,7 +113,7 @@ async fn main() {
 
         // manual selection
         for (index, unit) in &mut present_units.iter_mut().enumerate() {
-            if unit.active_action == Action::Idle && is_mouse_button_pressed(MouseButton::Left) {
+            if is_mouse_button_pressed(MouseButton::Left) {
                 let mouse_pos_unprojected = camera.screen_to_world(mouse_position().into());
                 if AxialCoord::pixel_to_axial(
                     Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
@@ -259,9 +259,6 @@ async fn main() {
             }
         }
 
-        // clear dead units
-        present_units.retain(|unit| unit.health > 0.0);
-
         // end turn (reset all MPs and stuff)
         if is_key_pressed(KeyCode::Space) {
             println!("turn done!");
@@ -270,9 +267,13 @@ async fn main() {
             }
             turns_done += 1;
         }
-        unit_map.clear();
 
-        // camera off
+        // ending processing
+        present_units.retain(|unit| unit.health > 0.0); // clear dead units
+        for unit in &mut present_units {
+            unit.want_to_attack_tile = None;
+        }
+        unit_map.clear();
         set_default_camera();
 
         // ui
@@ -287,7 +288,7 @@ async fn main() {
 
         let health_label = format!(
             "health: {}",
-            present_units[selected_unit_index.unwrap()].health.round()
+            present_units[selected_unit_index.unwrap()].health
         );
         let health_label_dimen = measure_text(&health_label, None, 50, 1.0);
 
