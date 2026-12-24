@@ -1,0 +1,23 @@
+use crate::prelude::*;
+
+pub fn handle_player_input(
+    present_units: &mut Vec<Unit>,
+    selected_unit_index: Option<usize>,
+    turns_done: &mut u64,
+) {
+    // state handler
+    if is_key_pressed(KeyCode::G) {
+        present_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
+    } else if is_key_pressed(KeyCode::Escape) {
+        present_units[selected_unit_index.unwrap()].active_action = Action::Idle;
+        present_units[selected_unit_index.unwrap()].is_selected_for_drawing = false;
+    }
+    // end turn (reset all MPs and stuff)
+    if is_key_pressed(KeyCode::Space) {
+        println!("turn done!");
+        for unit in present_units.iter_mut() {
+            unit.movement_points = unit.max_movement_points;
+        }
+        *turns_done += 1;
+    }
+}

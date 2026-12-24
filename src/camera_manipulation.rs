@@ -19,3 +19,20 @@ pub fn handle_zooming(camera_zoom: &mut f32, camera_position: &mut Vec2) {
         *camera_position += mouse_pos_screen * (1.0 / old_zoom - 1.0 / *camera_zoom);
     }
 }
+
+pub fn camera_handler_wrapper(
+    camera_position: &mut Vec2,
+    camera_zoom: &mut f32,
+    camera: &mut Camera2D,
+) {
+    let camera_rect = Rect::new(
+        camera_position.x,
+        camera_position.y,
+        screen_width() / *camera_zoom,
+        screen_height() / *camera_zoom,
+    );
+    *camera = Camera2D::from_display_rect(camera_rect);
+    camera.zoom.y = -camera.zoom.y;
+    handle_panning(camera_position, &camera);
+    handle_zooming(camera_zoom, camera_position);
+}

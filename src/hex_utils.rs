@@ -149,3 +149,17 @@ impl AxialCoord {
             / 2
     }
 }
+
+pub fn unit_drawer_wrapper(
+    present_units: &mut Vec<Unit>,
+    unit_map: &mut HashMap<AxialCoord, Unit>,
+    grid_start: Vec2,
+    hex_size: f32,
+    terrain_map: &HashMap<AxialCoord, i32>,
+) {
+    // drawing
+    for unit in present_units.iter() {
+        unit_map.insert(unit.position, *unit);
+    }
+    draw_hex_grid(grid_start, hex_size, 3.0, &unit_map, &terrain_map);
+}
