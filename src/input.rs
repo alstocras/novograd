@@ -6,6 +6,7 @@ pub fn handle_player_input(
     turns_done: &mut u64,
     cities: &mut Vec<City>,
     hex_size: f32,
+    camera: &Camera2D,
 ) {
     // state handler
     if is_key_pressed(KeyCode::G) {
@@ -41,6 +42,6 @@ pub fn handle_player_input(
 
     // select city
     if is_mouse_button_pressed(MouseButton::Left) {
-        handle_city_selection(cities, hex_size);
+        handle_city_selection(cities, hex_size, camera);
     }
 }
