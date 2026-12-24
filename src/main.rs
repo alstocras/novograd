@@ -21,6 +21,7 @@ async fn main() {
 
     // cities
     let mut cities_on_map: Vec<City> = Vec::new();
+    let mut selected_city_index: Option<usize>;
 
     // unit related stuff
     let mut index_you_will_not_unselect: usize = 0;

@@ -1,13 +1,14 @@
 use crate::prelude::*;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum Action {
+    #[default]
     Idle,
     MoveUnit,
     Selected,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub struct Unit {
     pub position: AxialCoord,
     pub movement_points: f32,
@@ -24,20 +25,23 @@ pub struct Unit {
     pub type_of_unit: UnitType,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum UnitState {
+    #[default]
     Idle,
     Moving,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum Allegiance {
+    #[default]
     Player,
     Enemy,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum UnitType {
+    #[default]
     CityFounder,
     BigArmourDefender,
     LightFastAttacker,

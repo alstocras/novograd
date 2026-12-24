@@ -1,9 +1,11 @@
 use crate::prelude::*;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct City {
+    pub name: String,
     pub location: AxialCoord,
     pub size: usize,
+    pub worklist: Vec<Unit>,
 }
 
 pub fn handle_city_selection(city_map: &mut Vec<City>, hex_size: f32, camera: &Camera2D) {
@@ -14,4 +16,10 @@ pub fn handle_city_selection(city_map: &mut Vec<City>, hex_size: f32, camera: &C
             println!("city stats: {:#?}", city);
         }
     }
+}
+
+pub fn update_worklist(city: &mut City) {
+    city.worklist.push(Unit {
+        ..Default::default()
+    });
 }

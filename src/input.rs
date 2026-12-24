@@ -30,9 +30,15 @@ pub fn handle_player_input(
             if unit_in_question.type_of_unit == UnitType::CityFounder
                 && unit_in_question.movement_points == unit_in_question.max_movement_points
             {
+                let city_name = format!(
+                    "{:?}grad",
+                    present_units[selected_unit_index.unwrap()].position
+                );
                 cities.push(City {
+                    name: String::from(city_name),
                     location: present_units[selected_unit_index.unwrap()].position,
                     size: 1,
+                    worklist: Vec::new(),
                 });
                 present_units.remove(selected_unit_index.unwrap());
                 *selected_unit_index = Some(selected_unit_index.unwrap() - 1);

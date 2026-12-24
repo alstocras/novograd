@@ -93,7 +93,7 @@ pub fn draw_hex_grid(
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub struct AxialCoord {
     pub q: i32,
     pub r: i32,
