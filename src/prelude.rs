@@ -8,6 +8,7 @@ pub use crate::movement::*;
 pub use crate::pathfinding::*;
 pub use crate::selection::*;
 pub use crate::terrain_gen::*;
+pub use crate::ui::*;
 pub use crate::units::*;
 pub use fastrand::*;
 pub use macroquad::prelude::*;

@@ -9,6 +9,7 @@ mod pathfinding;
 mod prelude;
 mod selection;
 mod terrain_gen;
+mod ui;
 mod units;
 use prelude::*;
 
@@ -149,24 +150,17 @@ async fn main() {
         end_game_drawing_segment(&mut present_units, &mut unit_map);
 
         // ui
-        let movement_points_label = format!(
-            "MP: {}",
-            present_units[selected_unit_index.unwrap()].movement_points
-        );
-        let _movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
-
+        // draw_ui();
+        let active_unit = present_units[selected_unit_index.unwrap()];
+        let movement_points_label = format!("MP: {}", active_unit.movement_points);
         let turn_label = format!("turn {}", turns_done);
-        let _turn_label_dimen = measure_text(&turn_label, None, 50, 1.0);
-
-        let health_label = format!(
-            "health: {}",
-            present_units[selected_unit_index.unwrap()].health.round()
-        );
-        let _health_label_dimen = measure_text(&health_label, None, 50, 1.0);
+        let health_label = format!("health: {}", active_unit.health.round());
+        let type_label = format!("{:?}", active_unit.type_of_unit);
 
         draw_text(&movement_points_label, 400.0, 400.0, 50.0, WHITE);
-        draw_text(&turn_label, 400.0, 300.0, 50.0, WHITE);
-        draw_text(&health_label, 400.0, 200.0, 50.0, WHITE);
+        draw_text(&turn_label, 400.0, 350.0, 50.0, WHITE);
+        draw_text(&health_label, 400.0, 300.0, 50.0, WHITE);
+        draw_text(&type_label, 400.0, 250.0, 50.0, WHITE);
 
         next_frame().await
     }

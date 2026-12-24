@@ -33,10 +33,7 @@ pub fn handle_player_input(
                     size: 1,
                 });
                 present_units.remove(selected_unit_index.unwrap());
-                let new_unit_in_question = present_units[selected_unit_index.unwrap()];
-                if new_unit_in_question.allegiance == Allegiance::Enemy {
-                    *selected_unit_index = Some(selected_unit_index.unwrap() - 1);
-                }
+                *selected_unit_index = Some(selected_unit_index.unwrap() - 1);
             }
         }
     }

@@ -32,6 +32,7 @@ and i want to add a lot of other stuff, eg
 - [ ] game mechanics
   - [x] unit types
   - [ ] city founding
+    - [ ] minor UI rework (to support the new cities)
     - [ ] unit production
   - [ ] worklists
   - [ ] border expansion
