@@ -4,6 +4,7 @@ pub fn handle_player_input(
     present_units: &mut Vec<Unit>,
     selected_unit_index: Option<usize>,
     turns_done: &mut u64,
+    cities: &mut Vec<City>,
 ) {
     // state handler
     if is_key_pressed(KeyCode::G) {
@@ -19,5 +20,16 @@ pub fn handle_player_input(
             unit.movement_points = unit.max_movement_points;
         }
         *turns_done += 1;
+    }
+    // build city
+    if is_key_pressed(KeyCode::B) {
+        if selected_unit_index != None {
+            if present_units[selected_unit_index.unwrap()].type_of_unit == UnitType::CityFounder {
+                cities.push(City {
+                    location: present_units[selected_unit_index.unwrap()].position,
+                    size: 1,
+                })
+            }
+        }
     }
 }

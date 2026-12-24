@@ -1,4 +1,5 @@
 mod camera_manipulation;
+mod cities;
 mod combat;
 mod helper_utils;
 mod hex_utils;
@@ -18,6 +19,9 @@ async fn main() {
     // maps
     let mut unit_map: HashMap<AxialCoord, Unit> = HashMap::new();
     let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
+
+    // cities
+    let mut cities_on_map: Vec<City> = Vec::new();
 
     // unit related stuff
     let mut index_you_will_not_unselect: usize = 0;
@@ -110,14 +114,20 @@ async fn main() {
     loop {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
-        unit_drawer_wrapper(
+        drawer_wrapper(
             &mut present_units,
             &mut unit_map,
             grid_start,
             hex_size,
             &terrain_map,
+            &cities_on_map,
         );
-        handle_player_input(&mut present_units, selected_unit_index, &mut turns_done);
+        handle_player_input(
+            &mut present_units,
+            selected_unit_index,
+            &mut turns_done,
+            &mut cities_on_map,
+        );
         handle_unit_selection(
             &mut present_units,
             &mut selected_unit_index,

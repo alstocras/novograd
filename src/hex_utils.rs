@@ -7,6 +7,7 @@ pub fn draw_hex_grid(
     hex_border: f32,
     unit_map: &HashMap<AxialCoord, Unit>,
     terrain_map: &HashMap<AxialCoord, i32>,
+    city_list: &Vec<City>,
 ) {
     // terrain
     for (coordinate, terrain_cost) in terrain_map.iter() {
@@ -75,6 +76,20 @@ pub fn draw_hex_grid(
             WHITE,
             colour_to_draw,
         );
+    }
+
+    // cities
+    for city in city_list.iter() {
+        let draw_coord = AxialCoord::axial_to_pixel(&city.location, hex_size);
+        draw_hexagon(
+            draw_coord.x + grid_start_pos.x,
+            draw_coord.y + grid_start_pos.y,
+            hex_size - hex_border,
+            0.0,
+            false,
+            WHITE,
+            RED,
+        )
     }
 }
 
@@ -150,16 +165,24 @@ impl AxialCoord {
     }
 }
 
-pub fn unit_drawer_wrapper(
+pub fn drawer_wrapper(
     present_units: &mut Vec<Unit>,
     unit_map: &mut HashMap<AxialCoord, Unit>,
     grid_start: Vec2,
     hex_size: f32,
     terrain_map: &HashMap<AxialCoord, i32>,
+    cities_on_map: &Vec<City>,
 ) {
     // drawing
     for unit in present_units.iter() {
         unit_map.insert(unit.position, *unit);
     }
-    draw_hex_grid(grid_start, hex_size, 3.0, &unit_map, &terrain_map);
+    draw_hex_grid(
+        grid_start,
+        hex_size,
+        3.0,
+        &unit_map,
+        &terrain_map,
+        &cities_on_map,
+    );
 }
