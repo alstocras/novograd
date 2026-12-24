@@ -5,6 +5,7 @@ pub fn handle_player_input(
     selected_unit_index: &mut Option<usize>,
     turns_done: &mut u64,
     cities: &mut Vec<City>,
+    hex_size: f32,
 ) {
     // state handler
     if is_key_pressed(KeyCode::G) {
@@ -36,5 +37,10 @@ pub fn handle_player_input(
                 *selected_unit_index = Some(selected_unit_index.unwrap() - 1);
             }
         }
+    }
+
+    // select city
+    if is_mouse_button_pressed(MouseButton::Left) {
+        handle_city_selection(cities, hex_size);
     }
 }

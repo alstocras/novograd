@@ -128,6 +128,7 @@ async fn main() {
             &mut selected_unit_index,
             &mut turns_done,
             &mut cities_on_map,
+            hex_size,
         );
         handle_unit_selection(
             &mut present_units,
@@ -146,6 +147,7 @@ async fn main() {
             &terrain_map,
             &grid_start,
         );
+        handle_city_selection(&mut cities_on_map, hex_size);
         attack_handler_wrapper(&mut present_units);
         end_game_drawing_segment(&mut present_units, &mut unit_map);
 
