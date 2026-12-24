@@ -124,7 +124,7 @@ async fn main() {
         );
         handle_player_input(
             &mut present_units,
-            selected_unit_index,
+            &mut selected_unit_index,
             &mut turns_done,
             &mut cities_on_map,
         );

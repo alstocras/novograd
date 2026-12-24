@@ -2,7 +2,7 @@ use crate::prelude::*;
 
 pub fn handle_player_input(
     present_units: &mut Vec<Unit>,
-    selected_unit_index: Option<usize>,
+    selected_unit_index: &mut Option<usize>,
     turns_done: &mut u64,
     cities: &mut Vec<City>,
 ) {
@@ -23,7 +23,7 @@ pub fn handle_player_input(
     }
     // build city
     if is_key_pressed(KeyCode::B) {
-        if selected_unit_index != None {
+        if *selected_unit_index != None {
             let unit_in_question = present_units[selected_unit_index.unwrap()];
             if unit_in_question.type_of_unit == UnitType::CityFounder
                 && unit_in_question.movement_points == unit_in_question.max_movement_points
@@ -33,6 +33,10 @@ pub fn handle_player_input(
                     size: 1,
                 });
                 present_units.remove(selected_unit_index.unwrap());
+                let new_unit_in_question = present_units[selected_unit_index.unwrap()];
+                if new_unit_in_question.allegiance == Allegiance::Enemy {
+                    *selected_unit_index = Some(selected_unit_index.unwrap() - 1);
+                }
             }
         }
     }

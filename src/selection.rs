@@ -38,7 +38,7 @@ pub fn handle_unit_selection(
             }
         }
     }
-    for (index, unit) in &mut present_units.iter_mut().enumerate() {
+    for (index, unit) in present_units.iter_mut().enumerate() {
         if index != *index_you_will_not_unselect {
             unit.is_selected_for_drawing = false;
             unit.active_action = Action::Idle;
