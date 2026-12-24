@@ -30,7 +30,9 @@ and i want to add a lot of other stuff, eg
   - [x] unit combat
   
 - [ ] game mechanics
+  - [x] unit types
   - [ ] city founding
+    - [ ] unit production
   - [ ] worklists
   - [ ] border expansion
   - [ ] tech tree system

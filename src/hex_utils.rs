@@ -51,7 +51,11 @@ pub fn draw_hex_grid(
         let border_width: f32;
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
         if occupant.allegiance == Allegiance::Player {
-            colour_to_draw = RED;
+            match occupant.type_of_unit {
+                UnitType::CityFounder => colour_to_draw = RED,
+                UnitType::LightFastAttacker => colour_to_draw = PURPLE,
+                UnitType::BigArmourDefender => colour_to_draw = DARKPURPLE,
+            }
         } else if occupant.allegiance == Allegiance::Enemy {
             colour_to_draw = YELLOW;
         } else {
@@ -144,4 +148,18 @@ impl AxialCoord {
             + (other_hex.q + other_hex.r - self.q - self.r))
             / 2
     }
+}
+
+pub fn unit_drawer_wrapper(
+    present_units: &mut Vec<Unit>,
+    unit_map: &mut HashMap<AxialCoord, Unit>,
+    grid_start: Vec2,
+    hex_size: f32,
+    terrain_map: &HashMap<AxialCoord, i32>,
+) {
+    // drawing
+    for unit in present_units.iter() {
+        unit_map.insert(unit.position, *unit);
+    }
+    draw_hex_grid(grid_start, hex_size, 3.0, &unit_map, &terrain_map);
 }
