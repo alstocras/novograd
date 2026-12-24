@@ -24,11 +24,15 @@ pub fn handle_player_input(
     // build city
     if is_key_pressed(KeyCode::B) {
         if selected_unit_index != None {
-            if present_units[selected_unit_index.unwrap()].type_of_unit == UnitType::CityFounder {
+            let unit_in_question = present_units[selected_unit_index.unwrap()];
+            if unit_in_question.type_of_unit == UnitType::CityFounder
+                && unit_in_question.movement_points == unit_in_question.max_movement_points
+            {
                 cities.push(City {
                     location: present_units[selected_unit_index.unwrap()].position,
                     size: 1,
-                })
+                });
+                present_units.remove(selected_unit_index.unwrap());
             }
         }
     }
