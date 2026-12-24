@@ -3,6 +3,7 @@ use crate::prelude::*;
 pub fn handle_player_input(
     present_units: &mut Vec<Unit>,
     selected_unit_index: &mut Option<usize>,
+    selected_city_index: &mut Option<usize>,
     turns_done: &mut u64,
     cities: &mut Vec<City>,
     hex_size: f32,
@@ -50,4 +51,7 @@ pub fn handle_player_input(
     if is_mouse_button_pressed(MouseButton::Left) {
         handle_city_selection(cities, hex_size, camera);
     }
+
+    // add worklists to cities
+    if is_key_pressed(KeyCode::A) && *selected_city_index != None {}
 }

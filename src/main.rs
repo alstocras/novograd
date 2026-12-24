@@ -21,7 +21,7 @@ async fn main() {
 
     // cities
     let mut cities_on_map: Vec<City> = Vec::new();
-    let mut selected_city_index: Option<usize>;
+    let mut selected_city_index: Option<usize> = None;
 
     // unit related stuff
     let mut index_you_will_not_unselect: usize = 0;
@@ -125,6 +125,7 @@ async fn main() {
         handle_player_input(
             &mut present_units,
             &mut selected_unit_index,
+            &mut selected_city_index,
             &mut turns_done,
             &mut cities_on_map,
             hex_size,
