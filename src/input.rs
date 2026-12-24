@@ -31,7 +31,7 @@ pub fn handle_player_input(
                 && unit_in_question.movement_points == unit_in_question.max_movement_points
             {
                 let city_name = format!(
-                    "{:?}grad",
+                    "{:?}град",
                     present_units[selected_unit_index.unwrap()].position
                 );
                 cities.push(City {
