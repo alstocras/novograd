@@ -7,7 +7,7 @@ pub fn draw_hex_grid(
     hex_border: f32,
     unit_map: &HashMap<AxialCoord, Unit>,
     terrain_map: &HashMap<AxialCoord, i32>,
-    city_list: &Vec<City>,
+    city_list: &[City],
 ) {
     // terrain
     for (coordinate, terrain_cost) in terrain_map.iter() {
@@ -49,7 +49,7 @@ pub fn draw_hex_grid(
     // units, etc
     for (coordinate, occupant) in unit_map.iter() {
         let colour_to_draw: Color;
-        
+
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
         if occupant.allegiance == Allegiance::Player {
             match occupant.type_of_unit {
@@ -80,12 +80,7 @@ pub fn draw_hex_grid(
 
     // cities
     for city in city_list.iter() {
-        
-        let border_width: f32 = if city.is_selected {
-            hex_border
-        } else {
-            0.0
-        };
+        let border_width: f32 = if city.is_selected { hex_border } else { 0.0 };
         let draw_coord = AxialCoord::axial_to_pixel(&city.location, hex_size);
         draw_hexagon(
             draw_coord.x + grid_start_pos.x,
@@ -172,12 +167,12 @@ impl AxialCoord {
 }
 
 pub fn drawer_wrapper(
-    present_units: &mut Vec<Unit>,
+    present_units: &mut [Unit],
     unit_map: &mut HashMap<AxialCoord, Unit>,
     grid_start: Vec2,
     hex_size: f32,
     terrain_map: &HashMap<AxialCoord, i32>,
-    cities_on_map: &Vec<City>,
+    cities_on_map: &[City],
 ) {
     // drawing
     for unit in present_units.iter() {

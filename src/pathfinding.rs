@@ -33,9 +33,9 @@ pub fn find_path_and_move(
             // score calc
             let largest_diff = q_diff.max(r_diff).max(s_diff);
             let tile_cost = terrain.get(&neighbour);
-            
-            let score: i32 = if tile_cost.is_some() {
-                largest_diff + tile_cost.unwrap()
+
+            let score: i32 = if let Some(tc) = tile_cost {
+                largest_diff + tc
             } else {
                 largest_diff + 1
             };
@@ -100,9 +100,9 @@ pub fn find_path_dry_run(
                     // score calc
                     let largest_diff = q_diff.max(r_diff).max(s_diff);
                     let tile_cost = terrain.get(&neighbour);
-                    
-                    let score: i32 = if tile_cost.is_some() {
-                        largest_diff + tile_cost.unwrap()
+
+                    let score: i32 = if let Some(tc) = tile_cost {
+                        largest_diff + tc
                     } else {
                         largest_diff + 1
                     };

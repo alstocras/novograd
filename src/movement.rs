@@ -1,7 +1,7 @@
 use crate::prelude::*;
 
 pub fn handle_movement(
-    present_units: &mut Vec<Unit>,
+    present_units: &mut [Unit],
     camera: &Camera2D,
     pathfinding_checked_hexes: &mut HashMap<AxialCoord, Vec<AxialCoord>>,
     hex_size: f32,
@@ -42,10 +42,9 @@ pub fn handle_movement(
             }
         }
 
-        if unit.state == UnitState::Moving
-            && unit.position != unit.target_hex_if_moving.unwrap() {
-                find_path_and_move(unit.target_hex_if_moving.unwrap(), terrain_map, unit);
-            }
+        if unit.state == UnitState::Moving && unit.position != unit.target_hex_if_moving.unwrap() {
+            find_path_and_move(unit.target_hex_if_moving.unwrap(), terrain_map, unit);
+        }
     }
     // show potential movement path
     for unit in present_units.iter_mut() {

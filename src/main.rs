@@ -25,35 +25,36 @@ async fn main() {
 
     // unit related stuff
     let mut index_you_will_not_unselect: usize = 0;
-    let mut present_units: Vec<Unit> = Vec::new();
-    present_units.push(Unit {
-        position: AxialCoord::new(0, 0),
-        movement_points: 5.0,
-        allegiance: Allegiance::Player,
-        type_of_unit: UnitType::BigArmourDefender,
-        ..Default::default()
-    });
-    present_units.push(Unit {
-        position: AxialCoord::new(0, 1),
-        movement_points: 5.0,
-        allegiance: Allegiance::Player,
-        type_of_unit: UnitType::LightFastAttacker,
-        ..Default::default()
-    });
-    present_units.push(Unit {
-        position: AxialCoord::new(0, 2),
-        movement_points: 5.0,
-        allegiance: Allegiance::Player,
-        type_of_unit: UnitType::CityFounder,
-        ..Default::default()
-    });
-    present_units.push(Unit {
-        position: AxialCoord::new(1, 0),
-        movement_points: 5.0,
-        allegiance: Allegiance::Enemy,
-        type_of_unit: UnitType::LightFastAttacker,
-        ..Default::default()
-    });
+    let mut present_units: Vec<Unit> = vec![
+        Unit {
+            position: AxialCoord::new(0, 0),
+            movement_points: 5.0,
+            allegiance: Allegiance::Player,
+            type_of_unit: UnitType::BigArmourDefender,
+            ..Default::default()
+        },
+        Unit {
+            position: AxialCoord::new(0, 1),
+            movement_points: 5.0,
+            allegiance: Allegiance::Player,
+            type_of_unit: UnitType::LightFastAttacker,
+            ..Default::default()
+        },
+        Unit {
+            position: AxialCoord::new(0, 2),
+            movement_points: 5.0,
+            allegiance: Allegiance::Player,
+            type_of_unit: UnitType::CityFounder,
+            ..Default::default()
+        },
+        Unit {
+            position: AxialCoord::new(1, 0),
+            movement_points: 5.0,
+            allegiance: Allegiance::Enemy,
+            type_of_unit: UnitType::LightFastAttacker,
+            ..Default::default()
+        },
+    ];
     let mut selected_unit_index: Option<usize> = None;
 
     // modify units

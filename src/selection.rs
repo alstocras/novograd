@@ -1,7 +1,7 @@
 use crate::prelude::*;
 
 pub fn handle_unit_selection(
-    present_units: &mut Vec<Unit>,
+    present_units: &mut [Unit],
     selected_unit_index: &mut Option<usize>,
     pathfinding_checked_hexes: &mut HashMap<AxialCoord, Vec<AxialCoord>>,
     camera: &Camera2D,

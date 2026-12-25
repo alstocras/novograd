@@ -11,7 +11,7 @@ pub struct City {
 }
 
 pub fn handle_city_selection(
-    city_map: &mut Vec<City>,
+    city_map: &mut [City],
     hex_size: f32,
     camera: &Camera2D,
     selected_city_index: &mut Option<usize>,
