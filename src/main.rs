@@ -86,7 +86,7 @@ async fn main() {
         set_camera(&camera);
         draw_terrain(hex_size, hex_border, &terrain_map);
         draw_units(hex_size, hex_border, &present_units);
-        draw_cities(hex_size, hex_border, &present_cities)
+        draw_cities(hex_size, hex_border, &present_cities);
         handle_player_input(
             &mut present_units,
             &mut selected_unit_index,
