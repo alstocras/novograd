@@ -37,8 +37,8 @@ pub fn update_worklists(cities: &mut Vec<City>, units: &mut Vec<Unit>) {
     for city in cities {
         if !city.worklist.is_empty() && city.produced_prod_points >= city.worklist[0].build_cost {
             units.push(city.worklist[0]);
-            city.worklist.remove(0);
             city.produced_prod_points -= city.worklist[0].build_cost;
+            city.worklist.remove(0);
         } else {
             city.produced_prod_points += 1.0;
         }

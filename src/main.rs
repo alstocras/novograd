@@ -79,6 +79,7 @@ async fn main() {
 
     // game related inits
     let mut turns_done: u64 = 0;
+    let mut prev_turn: u64 = turns_done;
 
     loop {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
@@ -118,7 +119,10 @@ async fn main() {
             &grid_start,
         );
         attack_handler_wrapper(&mut present_units);
-        update_worklists(&mut cities_on_map, &mut present_units);
+        if prev_turn < turns_done {
+            update_worklists(&mut cities_on_map, &mut present_units);
+            prev_turn = turns_done;
+        }
         end_drawing(&mut present_units, &mut unit_map);
 
         // ui
