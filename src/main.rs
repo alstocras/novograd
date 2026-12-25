@@ -72,7 +72,6 @@ async fn main() {
 
     // hex related inits
     let hex_size: f32 = 40.0;
-    let grid_start: Vec2 = Vec2::new(0.0, 0.0);
 
     // pathfinding related inits
     let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
@@ -87,7 +86,6 @@ async fn main() {
         drawer_wrapper(
             &mut present_units,
             &mut unit_map,
-            grid_start,
             hex_size,
             &terrain_map,
             &cities_on_map,
@@ -117,7 +115,6 @@ async fn main() {
             hex_size,
             &unit_map,
             &terrain_map,
-            &grid_start,
         );
         attack_handler_wrapper(&mut present_units);
         if prev_turn < turns_done {

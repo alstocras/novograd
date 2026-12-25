@@ -7,7 +7,6 @@ pub fn handle_movement(
     hex_size: f32,
     unit_map: &HashMap<AxialCoord, Unit>,
     terrain_map: &HashMap<AxialCoord, i32>,
-    grid_start: &Vec2,
 ) {
     for unit in present_units.iter_mut() {
         // do the moving
@@ -73,10 +72,10 @@ pub fn handle_movement(
                 }
                 for point_pair in points_to_draw_through.windows(2) {
                     draw_line(
-                        point_pair[0].x + grid_start.x,
-                        point_pair[0].y + grid_start.y,
-                        point_pair[1].x + grid_start.x,
-                        point_pair[1].y + grid_start.y,
+                        point_pair[0].x,
+                        point_pair[0].y,
+                        point_pair[1].x,
+                        point_pair[1].y,
                         5.0,
                         RED,
                     );
@@ -84,7 +83,7 @@ pub fn handle_movement(
 
                 // round the corners
                 for point in points_to_draw_through {
-                    draw_circle(point.x + grid_start.x, point.y + grid_start.y, 2.5, RED);
+                    draw_circle(point.x, point.y, 2.5, RED);
                 }
             }
         }

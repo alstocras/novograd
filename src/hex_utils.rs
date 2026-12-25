@@ -2,7 +2,6 @@ use crate::prelude::*;
 
 // little wrapper function to draw the entire grid
 pub fn draw_hex_grid(
-    grid_start_pos: Vec2,
     hex_size: f32,
     hex_border: f32,
     unit_map: &HashMap<AxialCoord, Unit>,
@@ -16,8 +15,8 @@ pub fn draw_hex_grid(
         match terrain_cost {
             2 => draw_hexagon(
                 // mountains
-                draw_coordinate.x + grid_start_pos.x,
-                draw_coordinate.y + grid_start_pos.y,
+                draw_coordinate.x,
+                draw_coordinate.y,
                 hex_size - hex_border,
                 0.0,
                 false,
@@ -26,8 +25,8 @@ pub fn draw_hex_grid(
             ),
             &SECRET_FAKE_I32_MAX => draw_hexagon(
                 // water
-                draw_coordinate.x + grid_start_pos.x,
-                draw_coordinate.y + grid_start_pos.y,
+                draw_coordinate.x,
+                draw_coordinate.y,
                 hex_size - hex_border,
                 0.0,
                 false,
@@ -36,8 +35,8 @@ pub fn draw_hex_grid(
             ),
             _ => draw_hexagon(
                 // everything else (plains)
-                draw_coordinate.x + grid_start_pos.x,
-                draw_coordinate.y + grid_start_pos.y,
+                draw_coordinate.x,
+                draw_coordinate.y,
                 hex_size - hex_border,
                 0.0,
                 false,
@@ -68,8 +67,8 @@ pub fn draw_hex_grid(
             0.0
         };
         draw_hexagon(
-            draw_coordinate.x + grid_start_pos.x,
-            draw_coordinate.y + grid_start_pos.y,
+            draw_coordinate.x,
+            draw_coordinate.y,
             hex_size - hex_border,
             border_width,
             false,
@@ -85,8 +84,8 @@ pub fn draw_hex_grid(
         let name = &city.name;
         let name_dimen = measure_text(name, None, 20, 1.0);
         draw_hexagon(
-            draw_coord.x + grid_start_pos.x,
-            draw_coord.y + grid_start_pos.y,
+            draw_coord.x,
+            draw_coord.y,
             hex_size - hex_border,
             border_width,
             false,
@@ -95,8 +94,8 @@ pub fn draw_hex_grid(
         );
         draw_text(
             name,
-            draw_coord.x + grid_start_pos.x - name_dimen.width / 2.0,
-            draw_coord.y + grid_start_pos.y + name_dimen.height / 2.0,
+            draw_coord.x - name_dimen.width / 2.0,
+            draw_coord.y + name_dimen.height / 2.0,
             20.0,
             WHITE,
         );
@@ -178,7 +177,6 @@ impl AxialCoord {
 pub fn drawer_wrapper(
     present_units: &mut [Unit],
     unit_map: &mut HashMap<AxialCoord, Unit>,
-    grid_start: Vec2,
     hex_size: f32,
     terrain_map: &HashMap<AxialCoord, i32>,
     cities_on_map: &[City],
@@ -187,12 +185,5 @@ pub fn drawer_wrapper(
     for unit in present_units.iter() {
         unit_map.insert(unit.position, *unit);
     }
-    draw_hex_grid(
-        grid_start,
-        hex_size,
-        3.0,
-        unit_map,
-        terrain_map,
-        cities_on_map,
-    );
+    draw_hex_grid(hex_size, 3.0, unit_map, terrain_map, cities_on_map);
 }
