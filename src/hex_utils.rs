@@ -80,12 +80,18 @@ pub fn draw_hex_grid(
 
     // cities
     for city in city_list.iter() {
+        let border_w: f32;
+        if city.is_selected {
+            border_w = hex_border;
+        } else {
+            border_w = 0.0;
+        }
         let draw_coord = AxialCoord::axial_to_pixel(&city.location, hex_size);
         draw_hexagon(
             draw_coord.x + grid_start_pos.x,
             draw_coord.y + grid_start_pos.y,
             hex_size - hex_border,
-            0.0,
+            border_w,
             false,
             WHITE,
             RED,

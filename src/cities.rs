@@ -6,6 +6,7 @@ pub struct City {
     pub location: AxialCoord,
     pub size: usize,
     pub worklist: Vec<Unit>,
+    pub is_selected: bool,
 }
 
 pub fn handle_city_selection(
@@ -20,6 +21,7 @@ pub fn handle_city_selection(
         if city.location == clicked_hex {
             println!("city stats: {:#?}", city);
             *selected_city_index = Some(index);
+            city.is_selected = true;
         }
     }
 }

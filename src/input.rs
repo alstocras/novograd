@@ -40,6 +40,7 @@ pub fn handle_player_input(
                     location: present_units[selected_unit_index.unwrap()].position,
                     size: 1,
                     worklist: Vec::new(),
+                    is_selected: false,
                 });
                 present_units.remove(selected_unit_index.unwrap());
                 *selected_unit_index = Some(selected_unit_index.unwrap() - 1);
