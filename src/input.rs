@@ -49,9 +49,11 @@ pub fn handle_player_input(
 
     // select city
     if is_mouse_button_pressed(MouseButton::Left) {
-        handle_city_selection(cities, hex_size, camera);
+        handle_city_selection(cities, hex_size, camera, selected_city_index);
     }
 
     // add worklists to cities
-    if is_key_pressed(KeyCode::A) && *selected_city_index != None {}
+    if is_key_pressed(KeyCode::A) && *selected_city_index != None {
+        update_worklist(&mut cities[selected_city_index.unwrap()]);
+    }
 }
