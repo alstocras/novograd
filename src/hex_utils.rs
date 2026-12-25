@@ -82,6 +82,8 @@ pub fn draw_hex_grid(
     for city in city_list.iter() {
         let border_width: f32 = if city.is_selected { hex_border } else { 0.0 };
         let draw_coord = AxialCoord::axial_to_pixel(&city.location, hex_size);
+        let name = &city.name;
+        let name_dimen = measure_text(name, None, 20, 1.0);
         draw_hexagon(
             draw_coord.x + grid_start_pos.x,
             draw_coord.y + grid_start_pos.y,
@@ -90,7 +92,14 @@ pub fn draw_hex_grid(
             false,
             WHITE,
             RED,
-        )
+        );
+        draw_text(
+            name,
+            draw_coord.x + grid_start_pos.x - name_dimen.width / 2.0,
+            draw_coord.y + grid_start_pos.y + name_dimen.height / 2.0,
+            20.0,
+            WHITE,
+        );
     }
 }
 
