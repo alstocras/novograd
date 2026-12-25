@@ -20,7 +20,7 @@ async fn main() {
     let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
 
     // cities
-    let mut cities_on_map: Vec<City> = Vec::new();
+    let mut present_cities: Vec<City> = Vec::new();
     let mut selected_city_index: Option<usize> = None;
 
     // unit related stuff
@@ -72,6 +72,7 @@ async fn main() {
 
     // hex related inits
     let hex_size: f32 = 40.0;
+    let hex_border: f32 = 5.0;
 
     // pathfinding related inits
     let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
@@ -83,13 +84,15 @@ async fn main() {
     loop {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
-        drawer_wrapper(&mut present_units, &mut unit_map, hex_size, &cities_on_map);
+        draw_terrain(hex_size, hex_border, &terrain_map);
+        draw_units(hex_size, hex_border, &present_units);
+        draw_cities(hex_size, hex_border, &present_cities)
         handle_player_input(
             &mut present_units,
             &mut selected_unit_index,
             &mut selected_city_index,
             &mut turns_done,
-            &mut cities_on_map,
+            &mut present_cities,
             hex_size,
             &camera,
         );
@@ -101,7 +104,7 @@ async fn main() {
             &mut index_you_will_not_unselect,
             hex_size,
         );
-        handle_city_deselection(&mut cities_on_map, &mut selected_city_index);
+        handle_city_deselection(&mut present_cities, &mut selected_city_index);
         handle_movement(
             &mut present_units,
             &camera,
@@ -112,7 +115,7 @@ async fn main() {
         );
         attack_handler_wrapper(&mut present_units);
         if prev_turn < turns_done {
-            update_worklists(&mut cities_on_map, &mut present_units);
+            update_worklists(&mut present_cities, &mut present_units);
             prev_turn = turns_done;
         }
         end_drawing(&mut present_units, &mut unit_map);

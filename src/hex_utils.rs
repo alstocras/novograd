@@ -2,7 +2,7 @@ use crate::prelude::*;
 
 pub fn draw_terrain(hex_size: f32, hex_border: f32, terrain_map: &HashMap<AxialCoord, i32>) {
     for (coordinate, terrain_cost) in terrain_map.iter() {
-        let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
+        let draw_coordinate = coordinate.axial_to_pixel(hex_size);
         const SECRET_FAKE_I32_MAX: i32 = i16::MAX as i32;
         let colour_of_terrain: Color = match terrain_cost {
             2 => GRAY,
@@ -22,37 +22,27 @@ pub fn draw_terrain(hex_size: f32, hex_border: f32, terrain_map: &HashMap<AxialC
     }
 }
 
-// little wrapper function to draw the entire grid
-pub fn draw_hex_grid(
-    hex_size: f32,
-    hex_border: f32,
-    unit_map: &HashMap<AxialCoord, Unit>,
-    city_list: &[City],
-) {
-    // units, etc
-    for (coordinate, occupant) in unit_map.iter() {
-        let colour_to_draw: Color;
-
-        let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
-        if occupant.allegiance == Allegiance::Player {
-            match occupant.type_of_unit {
-                UnitType::CityFounder => colour_to_draw = RED,
-                UnitType::LightFastAttacker => colour_to_draw = PURPLE,
-                UnitType::BigArmourDefender => colour_to_draw = DARKPURPLE,
+pub fn draw_units(hex_size: f32, hex_border: f32, units: &[Unit]) {
+    for unit in units {
+        let draw_position: Vec2 = unit.position.axial_to_pixel(hex_size);
+        let colour_to_draw: Color = {
+            match unit.allegiance {
+                Allegiance::Player => match unit.type_of_unit {
+                    UnitType::BigArmourDefender => DARKPURPLE,
+                    UnitType::LightFastAttacker => PURPLE,
+                    UnitType::CityFounder => RED,
+                },
+                Allegiance::Enemy => YELLOW,
             }
-        } else if occupant.allegiance == Allegiance::Enemy {
-            colour_to_draw = YELLOW;
-        } else {
-            colour_to_draw = WHITE;
-        }
-        let border_width: f32 = if occupant.is_selected_for_drawing {
+        };
+        let border_width: f32 = if unit.is_selected_for_drawing {
             hex_border
         } else {
             0.0
         };
         draw_hexagon(
-            draw_coordinate.x,
-            draw_coordinate.y,
+            draw_position.x,
+            draw_position.y,
             hex_size - hex_border,
             border_width,
             false,
@@ -60,11 +50,12 @@ pub fn draw_hex_grid(
             colour_to_draw,
         );
     }
+}
 
-    // cities
-    for city in city_list.iter() {
+pub fn draw_cities(hex_size: f32, hex_border: f32, cities: &[City]) {
+    for city in cities {
         let border_width: f32 = if city.is_selected { hex_border } else { 0.0 };
-        let draw_coord = AxialCoord::axial_to_pixel(&city.location, hex_size);
+        let draw_coord = city.location.axial_to_pixel(hex_size);
         let name = &city.name;
         let name_dimen = measure_text(name, None, 20, 1.0);
         draw_hexagon(
@@ -126,10 +117,10 @@ impl AxialCoord {
         AxialCoord { q, r }
     }
 
-    pub fn axial_to_pixel(axial: &AxialCoord, hex_size: f32) -> Vec2 {
-        let mut cart_x = 1.5 * axial.q as f32;
+    pub fn axial_to_pixel(&self, hex_size: f32) -> Vec2 {
+        let mut cart_x = 1.5 * self.q as f32;
         let mut cart_y =
-            ((3.0_f32).sqrt() * axial.q as f32) / 2.0 + (3.0_f32).sqrt() * axial.r as f32;
+            ((3.0_f32).sqrt() * self.q as f32) / 2.0 + (3.0_f32).sqrt() * self.r as f32;
 
         // scaling
         cart_x *= hex_size;
@@ -156,17 +147,4 @@ impl AxialCoord {
             + (other_hex.q + other_hex.r - self.q - self.r))
             / 2
     }
-}
-
-pub fn drawer_wrapper(
-    present_units: &mut [Unit],
-    unit_map: &mut HashMap<AxialCoord, Unit>,
-    hex_size: f32,
-    cities_on_map: &[City],
-) {
-    // drawing
-    for unit in present_units.iter() {
-        unit_map.insert(unit.position, *unit);
-    }
-    draw_hex_grid(hex_size, 3.0, unit_map, cities_on_map);
 }

@@ -68,7 +68,7 @@ pub fn handle_movement(
                     pathfinding_checked_hexes,
                 );
                 for coord in coords_to_draw {
-                    points_to_draw_through.push(AxialCoord::axial_to_pixel(&coord, hex_size))
+                    points_to_draw_through.push(coord.axial_to_pixel(hex_size))
                 }
                 for point_pair in points_to_draw_through.windows(2) {
                     draw_line(
