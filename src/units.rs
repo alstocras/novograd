@@ -48,40 +48,42 @@ pub enum UnitType {
     LightFastAttacker,
 }
 
-pub fn init_unit_based_on_type(input_unit: &mut Unit) {
-    let attack_power: f32;
-    let defence_power: f32;
-    let health: f32;
-    let max_movement_points: f32;
-    let build_cost: f32;
+impl Unit {
+    pub fn init_unit_based_on_type(&mut self) {
+        let attack_power: f32;
+        let defence_power: f32;
+        let health: f32;
+        let max_movement_points: f32;
+        let build_cost: f32;
 
-    match input_unit.type_of_unit {
-        UnitType::CityFounder => {
-            attack_power = 0.0;
-            defence_power = 1.0;
-            health = 20.0;
-            max_movement_points = 2.0;
-            build_cost = 15.0;
-        }
-        UnitType::BigArmourDefender => {
-            attack_power = 1.0;
-            defence_power = 10.0;
-            health = 30.0;
-            max_movement_points = 1.0;
-            build_cost = 30.0;
-        }
-        UnitType::LightFastAttacker => {
-            attack_power = 10.0;
-            defence_power = 1.0;
-            health = 15.0;
-            max_movement_points = 5.0;
-            build_cost = 10.0;
-        }
-    };
-    input_unit.movement_points = max_movement_points;
-    input_unit.max_movement_points = max_movement_points;
-    input_unit.health = health;
-    input_unit.attack_power = attack_power;
-    input_unit.defence_power = defence_power;
-    input_unit.build_cost = build_cost;
+        match self.type_of_unit {
+            UnitType::CityFounder => {
+                attack_power = 0.0;
+                defence_power = 1.0;
+                health = 20.0;
+                max_movement_points = 2.0;
+                build_cost = 15.0;
+            }
+            UnitType::BigArmourDefender => {
+                attack_power = 1.0;
+                defence_power = 10.0;
+                health = 30.0;
+                max_movement_points = 1.0;
+                build_cost = 30.0;
+            }
+            UnitType::LightFastAttacker => {
+                attack_power = 10.0;
+                defence_power = 1.0;
+                health = 15.0;
+                max_movement_points = 5.0;
+                build_cost = 10.0;
+            }
+        };
+        self.movement_points = max_movement_points;
+        self.max_movement_points = max_movement_points;
+        self.health = health;
+        self.attack_power = attack_power;
+        self.defence_power = defence_power;
+        self.build_cost = build_cost;
+    }
 }

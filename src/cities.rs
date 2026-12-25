@@ -28,9 +28,13 @@ pub fn handle_city_selection(
 }
 
 pub fn add_to_worklist(city: &mut City) {
-    city.worklist.push(Unit {
+    let mut inserted_unit: Unit = Unit {
+        position: city.location,
+        type_of_unit: UnitType::CityFounder,
         ..Default::default()
-    });
+    };
+    inserted_unit.init_unit_based_on_type();
+    city.worklist.push(inserted_unit);
 }
 
 pub fn update_worklists(cities: &mut Vec<City>, units: &mut Vec<Unit>) {

@@ -59,7 +59,7 @@ async fn main() {
 
     // modify units
     for unit in &mut present_units {
-        init_unit_based_on_type(unit);
+        unit.init_unit_based_on_type();
     }
 
     // camera inits
