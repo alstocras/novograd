@@ -27,6 +27,16 @@ pub fn handle_city_selection(
     }
 }
 
+pub fn handle_city_deselection(city_map: &mut [City], selected_city_index: &mut Option<usize>) {
+    for (index, city) in city_map.iter_mut().enumerate() {
+        if let Some(selected_city_index_unwrapped) = *selected_city_index
+            && index != selected_city_index_unwrapped
+        {
+            city.is_selected = false;
+        }
+    }
+}
+
 pub fn add_to_worklist(city: &mut City) {
     let mut inserted_unit: Unit = Unit {
         position: city.location,

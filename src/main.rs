@@ -109,6 +109,7 @@ async fn main() {
             &mut index_you_will_not_unselect,
             hex_size,
         );
+        handle_city_deselection(&mut cities_on_map, &mut selected_city_index);
         handle_movement(
             &mut present_units,
             &camera,
