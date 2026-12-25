@@ -33,12 +33,12 @@ pub fn find_path_and_move(
             // score calc
             let largest_diff = q_diff.max(r_diff).max(s_diff);
             let tile_cost = terrain.get(&neighbour);
-            let score: i32;
-            if tile_cost != None {
-                score = largest_diff + tile_cost.unwrap();
+            
+            let score: i32 = if tile_cost.is_some() {
+                largest_diff + tile_cost.unwrap()
             } else {
-                score = largest_diff + 1;
-            }
+                largest_diff + 1
+            };
             dist_and_coord_cost_map.insert(neighbour, score);
         }
     }
@@ -52,7 +52,7 @@ pub fn find_path_and_move(
     }
     if unit_to_move.movement_points > 0.0 {
         unit_to_move.position = best_tile;
-        if terrain.get(&best_tile) != None {
+        if terrain.get(&best_tile).is_some() {
             unit_to_move.movement_points -= *terrain.get(&best_tile).unwrap() as f32;
         } else {
             unit_to_move.movement_points -= 1.0;
@@ -79,9 +79,7 @@ pub fn find_path_dry_run(
     let mut tiles_to_step_through: Vec<AxialCoord> = Vec::new();
     tiles_to_step_through.push(current_tile);
     let mut checks_done: u128 = 0;
-    if paths_checked.contains_key(&end_coord) {
-        return paths_checked.get(&end_coord).unwrap().clone().clone();
-    } else {
+    if let std::collections::hash_map::Entry::Vacant(e) = paths_checked.entry(end_coord) {
         while current_tile != end_coord {
             for neighbour_vector in neighbour_vectors {
                 let neighbour = AxialCoord::new(
@@ -102,12 +100,12 @@ pub fn find_path_dry_run(
                     // score calc
                     let largest_diff = q_diff.max(r_diff).max(s_diff);
                     let tile_cost = terrain.get(&neighbour);
-                    let score: i32;
-                    if tile_cost != None {
-                        score = largest_diff + tile_cost.unwrap();
+                    
+                    let score: i32 = if tile_cost.is_some() {
+                        largest_diff + tile_cost.unwrap()
                     } else {
-                        score = largest_diff + 1;
-                    }
+                        largest_diff + 1
+                    };
                     dist_and_coord_cost_map.insert(neighbour, score);
                 }
             }
@@ -126,7 +124,9 @@ pub fn find_path_dry_run(
             current_tile = best_tile;
             checks_done += 1;
         }
-        paths_checked.insert(end_coord, tiles_to_step_through.clone());
+        e.insert(tiles_to_step_through.clone());
         tiles_to_step_through
+    } else {
+        paths_checked.get(&end_coord).unwrap().clone().clone()
     }
 }

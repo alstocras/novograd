@@ -3,7 +3,7 @@ use crate::prelude::*;
 pub fn handle_movement(
     present_units: &mut Vec<Unit>,
     camera: &Camera2D,
-    mut pathfinding_checked_hexes: &mut HashMap<AxialCoord, Vec<AxialCoord>>,
+    pathfinding_checked_hexes: &mut HashMap<AxialCoord, Vec<AxialCoord>>,
     hex_size: f32,
     unit_map: &HashMap<AxialCoord, Unit>,
     terrain_map: &HashMap<AxialCoord, i32>,
@@ -31,7 +31,7 @@ pub fn handle_movement(
                 if unit.movement_points == 0.0 {
                     unit.active_action = Action::Idle;
                 }
-                if unit_map.get(&clicked_hex) != None {
+                if unit_map.get(&clicked_hex).is_some() {
                     if unit_map.get(&clicked_hex).unwrap().allegiance == Allegiance::Enemy {
                         unit.want_to_attack_tile = Some(clicked_hex);
                     }
@@ -42,11 +42,10 @@ pub fn handle_movement(
             }
         }
 
-        if unit.state == UnitState::Moving {
-            if unit.position != unit.target_hex_if_moving.unwrap() {
-                find_path_and_move(unit.target_hex_if_moving.unwrap(), &terrain_map, unit);
+        if unit.state == UnitState::Moving
+            && unit.position != unit.target_hex_if_moving.unwrap() {
+                find_path_and_move(unit.target_hex_if_moving.unwrap(), terrain_map, unit);
             }
-        }
     }
     // show potential movement path
     for unit in present_units.iter_mut() {
@@ -66,9 +65,9 @@ pub fn handle_movement(
                         Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                         hex_size,
                     ),
-                    &terrain_map,
+                    terrain_map,
                     unit,
-                    &mut pathfinding_checked_hexes,
+                    pathfinding_checked_hexes,
                 );
                 for coord in coords_to_draw {
                     points_to_draw_through.push(AxialCoord::axial_to_pixel(&coord, hex_size))

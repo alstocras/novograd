@@ -11,7 +11,6 @@ mod selection;
 mod terrain_gen;
 mod ui;
 mod units;
-use macroquad::input::KeyCode::D;
 use prelude::*;
 
 #[macroquad::main("Novograd")]

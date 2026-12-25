@@ -10,7 +10,7 @@ pub fn handle_unit_selection(
 ) {
     // select all the units that can be automatically moved
     for (index, unit) in present_units.iter_mut().enumerate() {
-        if *selected_unit_index == None
+        if selected_unit_index.is_none()
             && unit.state == UnitState::Idle
             && unit.allegiance == Allegiance::Player
         {

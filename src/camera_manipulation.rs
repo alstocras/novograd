@@ -33,6 +33,6 @@ pub fn camera_handler_wrapper(
     );
     *camera = Camera2D::from_display_rect(camera_rect);
     camera.zoom.y = -camera.zoom.y;
-    handle_panning(camera_position, &camera);
+    handle_panning(camera_position, camera);
     handle_zooming(camera_zoom, camera_position);
 }

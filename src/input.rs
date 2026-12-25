@@ -25,8 +25,8 @@ pub fn handle_player_input(
         *turns_done += 1;
     }
     // build city
-    if is_key_pressed(KeyCode::B) {
-        if *selected_unit_index != None {
+    if is_key_pressed(KeyCode::B)
+        && selected_unit_index.is_some() {
             let unit_in_question = present_units[selected_unit_index.unwrap()];
             if unit_in_question.type_of_unit == UnitType::CityFounder
                 && unit_in_question.movement_points == unit_in_question.max_movement_points
@@ -36,7 +36,7 @@ pub fn handle_player_input(
                     present_units[selected_unit_index.unwrap()].position
                 );
                 cities.push(City {
-                    name: String::from(city_name),
+                    name: city_name,
                     location: present_units[selected_unit_index.unwrap()].position,
                     size: 1,
                     worklist: Vec::new(),
@@ -47,7 +47,6 @@ pub fn handle_player_input(
                 *selected_unit_index = Some(selected_unit_index.unwrap() - 1);
             }
         }
-    }
 
     // select city
     if is_mouse_button_pressed(MouseButton::Left) {
@@ -55,7 +54,7 @@ pub fn handle_player_input(
     }
 
     // add worklists to cities
-    if is_key_pressed(KeyCode::A) && *selected_city_index != None {
+    if is_key_pressed(KeyCode::A) && selected_city_index.is_some() {
         add_to_worklist(&mut cities[selected_city_index.unwrap()]);
     }
 }

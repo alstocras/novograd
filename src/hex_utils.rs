@@ -49,7 +49,7 @@ pub fn draw_hex_grid(
     // units, etc
     for (coordinate, occupant) in unit_map.iter() {
         let colour_to_draw: Color;
-        let border_width: f32;
+        
         let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
         if occupant.allegiance == Allegiance::Player {
             match occupant.type_of_unit {
@@ -62,11 +62,11 @@ pub fn draw_hex_grid(
         } else {
             colour_to_draw = WHITE;
         }
-        if occupant.is_selected_for_drawing {
-            border_width = hex_border;
+        let border_width: f32 = if occupant.is_selected_for_drawing {
+            hex_border
         } else {
-            border_width = 0.0;
-        }
+            0.0
+        };
         draw_hexagon(
             draw_coordinate.x + grid_start_pos.x,
             draw_coordinate.y + grid_start_pos.y,
@@ -80,12 +80,12 @@ pub fn draw_hex_grid(
 
     // cities
     for city in city_list.iter() {
-        let border_width: f32;
-        if city.is_selected {
-            border_width = hex_border;
+        
+        let border_width: f32 = if city.is_selected {
+            hex_border
         } else {
-            border_width = 0.0;
-        }
+            0.0
+        };
         let draw_coord = AxialCoord::axial_to_pixel(&city.location, hex_size);
         draw_hexagon(
             draw_coord.x + grid_start_pos.x,
@@ -187,8 +187,8 @@ pub fn drawer_wrapper(
         grid_start,
         hex_size,
         3.0,
-        &unit_map,
-        &terrain_map,
-        &cities_on_map,
+        unit_map,
+        terrain_map,
+        cities_on_map,
     );
 }
