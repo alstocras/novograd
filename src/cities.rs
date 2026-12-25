@@ -58,3 +58,29 @@ pub fn update_worklists(cities: &mut Vec<City>, units: &mut Vec<Unit>) {
         }
     }
 }
+
+pub fn build_city(
+    present_units: &mut Vec<Unit>,
+    selected_unit_index: &mut Option<usize>,
+    cities: &mut Vec<City>,
+) {
+    let unit_in_question = present_units[selected_unit_index.unwrap()];
+    if unit_in_question.type_of_unit == UnitType::CityFounder
+        && unit_in_question.movement_points == unit_in_question.max_movement_points
+    {
+        let city_name = format!(
+            "{:?}град",
+            present_units[selected_unit_index.unwrap()].position
+        );
+        cities.push(City {
+            name: city_name,
+            location: present_units[selected_unit_index.unwrap()].position,
+            size: 1,
+            worklist: Vec::new(),
+            is_selected: false,
+            produced_prod_points: 0.0,
+        });
+        present_units.remove(selected_unit_index.unwrap());
+        *selected_unit_index = Some(selected_unit_index.unwrap() - 1);
+    }
+}
