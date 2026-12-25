@@ -48,6 +48,15 @@ pub enum UnitType {
     LightFastAttacker,
 }
 
+pub fn deselect_unit(present_units: &mut [Unit], selected_unit_index: &Option<usize>) {
+    present_units[selected_unit_index.unwrap()].active_action = Action::Idle;
+    present_units[selected_unit_index.unwrap()].is_selected_for_drawing = false;
+}
+
+pub fn make_unit_move(present_units: &mut [Unit], selected_unit_index: &Option<usize>) {
+    present_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
+}
+
 impl Unit {
     pub fn init_unit_based_on_type(&mut self) {
         let attack_power: f32;

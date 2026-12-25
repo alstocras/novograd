@@ -59,6 +59,10 @@ pub fn update_worklists(cities: &mut Vec<City>, units: &mut Vec<Unit>) {
     }
 }
 
+pub fn force_deselect_city(cities: &mut [City], selected_city_index: &mut Option<usize>) {
+    cities[selected_city_index.unwrap()].is_selected = false;
+}
+
 pub fn build_city(
     present_units: &mut Vec<Unit>,
     selected_unit_index: &mut Option<usize>,

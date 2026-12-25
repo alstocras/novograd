@@ -8,3 +8,11 @@ pub fn end_drawing(present_units: &mut Vec<Unit>, unit_map: &mut HashMap<AxialCo
     unit_map.clear();
     set_default_camera();
 }
+
+pub fn end_turn(present_units: &mut [Unit], turns_done: &mut u64) {
+    println!("turn done!");
+    for unit in present_units.iter_mut() {
+        unit.movement_points = unit.max_movement_points;
+    }
+    *turns_done += 1;
+}

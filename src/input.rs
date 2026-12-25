@@ -9,23 +9,24 @@ pub fn handle_player_input(
     hex_size: f32,
     camera: &Camera2D,
 ) {
-    // state handler
-    if is_key_pressed(KeyCode::G) {
-        present_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
-    } else if is_key_pressed(KeyCode::Escape) {
-        present_units[selected_unit_index.unwrap()].active_action = Action::Idle;
-        present_units[selected_unit_index.unwrap()].is_selected_for_drawing = false;
-    }
-    // end turn (reset all MPs and stuff)
-    if is_key_pressed(KeyCode::Space) {
-        println!("turn done!");
-        for unit in present_units.iter_mut() {
-            unit.movement_points = unit.max_movement_points;
+    let is_unit_selected: bool = selected_unit_index.is_some();
+    let is_city_selected: bool = selected_city_index.is_some();
+    if is_unit_selected {
+        if is_key_pressed(KeyCode::G) {
+            make_unit_move(present_units, selected_unit_index);
+        } else if is_key_pressed(KeyCode::Escape) {
+            deselect_unit(present_units, selected_unit_index);
         }
-        *turns_done += 1;
+    }
+    if is_city_selected && is_key_pressed(KeyCode::Escape) {
+        force_deselect_city(cities, selected_city_index);
     }
 
-    // build city
+    // end turn (reset all MPs and stuff)
+    if is_key_pressed(KeyCode::Space) {
+        end_turn(present_units, turns_done);
+    }
+
     if is_key_pressed(KeyCode::B) && selected_unit_index.is_some() {
         build_city(present_units, selected_unit_index, cities);
     }
