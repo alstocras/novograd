@@ -23,6 +23,7 @@ pub struct Unit {
     pub want_to_attack_tile: Option<AxialCoord>,
     pub is_selected_for_drawing: bool,
     pub type_of_unit: UnitType,
+    pub build_cost: f32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
@@ -52,6 +53,7 @@ pub fn init_unit_based_on_type(input_unit: &mut Unit) {
     let defence_power: f32;
     let health: f32;
     let max_movement_points: f32;
+    let build_cost: f32;
 
     match input_unit.type_of_unit {
         UnitType::CityFounder => {
@@ -59,18 +61,21 @@ pub fn init_unit_based_on_type(input_unit: &mut Unit) {
             defence_power = 1.0;
             health = 20.0;
             max_movement_points = 2.0;
+            build_cost = 15.0;
         }
         UnitType::BigArmourDefender => {
             attack_power = 1.0;
             defence_power = 10.0;
             health = 30.0;
             max_movement_points = 1.0;
+            build_cost = 30.0;
         }
         UnitType::LightFastAttacker => {
             attack_power = 10.0;
             defence_power = 1.0;
             health = 15.0;
             max_movement_points = 5.0;
+            build_cost = 10.0;
         }
     };
     input_unit.movement_points = max_movement_points;
@@ -78,4 +83,5 @@ pub fn init_unit_based_on_type(input_unit: &mut Unit) {
     input_unit.health = health;
     input_unit.attack_power = attack_power;
     input_unit.defence_power = defence_power;
+    input_unit.build_cost = build_cost;
 }

@@ -7,6 +7,7 @@ pub struct City {
     pub size: usize,
     pub worklist: Vec<Unit>,
     pub is_selected: bool,
+    pub produced_prod_points: f32,
 }
 
 pub fn handle_city_selection(
@@ -26,8 +27,20 @@ pub fn handle_city_selection(
     }
 }
 
-pub fn update_worklist(city: &mut City) {
+pub fn add_to_worklist(city: &mut City) {
     city.worklist.push(Unit {
         ..Default::default()
     });
+}
+
+pub fn update_worklists(cities: &mut Vec<City>, units: &mut Vec<Unit>) {
+    for city in cities {
+        if !city.worklist.is_empty() && city.produced_prod_points >= city.worklist[0].build_cost {
+            units.push(city.worklist[0]);
+            city.worklist.remove(0);
+            city.produced_prod_points -= city.worklist[0].build_cost;
+        } else {
+            city.produced_prod_points += 1.0;
+        }
+    }
 }

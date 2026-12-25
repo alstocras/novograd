@@ -41,6 +41,7 @@ pub fn handle_player_input(
                     size: 1,
                     worklist: Vec::new(),
                     is_selected: false,
+                    produced_prod_points: 0.0,
                 });
                 present_units.remove(selected_unit_index.unwrap());
                 *selected_unit_index = Some(selected_unit_index.unwrap() - 1);
@@ -55,6 +56,6 @@ pub fn handle_player_input(
 
     // add worklists to cities
     if is_key_pressed(KeyCode::A) && *selected_city_index != None {
-        update_worklist(&mut cities[selected_city_index.unwrap()]);
+        add_to_worklist(&mut cities[selected_city_index.unwrap()]);
     }
 }
