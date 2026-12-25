@@ -1,50 +1,34 @@
 use crate::prelude::*;
 
+pub fn draw_terrain(hex_size: f32, hex_border: f32, terrain_map: &HashMap<AxialCoord, i32>) {
+    for (coordinate, terrain_cost) in terrain_map.iter() {
+        let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
+        const SECRET_FAKE_I32_MAX: i32 = i16::MAX as i32;
+        let colour_of_terrain: Color = match terrain_cost {
+            2 => GRAY,
+            &SECRET_FAKE_I32_MAX => BLUE,
+            _ => GREEN,
+        };
+        draw_hexagon(
+            // mountains
+            draw_coordinate.x,
+            draw_coordinate.y,
+            hex_size - hex_border,
+            0.0,
+            false,
+            WHITE,
+            colour_of_terrain,
+        );
+    }
+}
+
 // little wrapper function to draw the entire grid
 pub fn draw_hex_grid(
     hex_size: f32,
     hex_border: f32,
     unit_map: &HashMap<AxialCoord, Unit>,
-    terrain_map: &HashMap<AxialCoord, i32>,
     city_list: &[City],
 ) {
-    // terrain
-    for (coordinate, terrain_cost) in terrain_map.iter() {
-        let draw_coordinate = AxialCoord::axial_to_pixel(coordinate, hex_size);
-        const SECRET_FAKE_I32_MAX: i32 = i16::MAX as i32;
-        match terrain_cost {
-            2 => draw_hexagon(
-                // mountains
-                draw_coordinate.x,
-                draw_coordinate.y,
-                hex_size - hex_border,
-                0.0,
-                false,
-                WHITE,
-                GRAY,
-            ),
-            &SECRET_FAKE_I32_MAX => draw_hexagon(
-                // water
-                draw_coordinate.x,
-                draw_coordinate.y,
-                hex_size - hex_border,
-                0.0,
-                false,
-                WHITE,
-                BLUE,
-            ),
-            _ => draw_hexagon(
-                // everything else (plains)
-                draw_coordinate.x,
-                draw_coordinate.y,
-                hex_size - hex_border,
-                0.0,
-                false,
-                WHITE,
-                GREEN,
-            ),
-        }
-    }
     // units, etc
     for (coordinate, occupant) in unit_map.iter() {
         let colour_to_draw: Color;
@@ -178,12 +162,11 @@ pub fn drawer_wrapper(
     present_units: &mut [Unit],
     unit_map: &mut HashMap<AxialCoord, Unit>,
     hex_size: f32,
-    terrain_map: &HashMap<AxialCoord, i32>,
     cities_on_map: &[City],
 ) {
     // drawing
     for unit in present_units.iter() {
         unit_map.insert(unit.position, *unit);
     }
-    draw_hex_grid(hex_size, 3.0, unit_map, terrain_map, cities_on_map);
+    draw_hex_grid(hex_size, 3.0, unit_map, cities_on_map);
 }

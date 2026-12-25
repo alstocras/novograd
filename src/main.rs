@@ -83,13 +83,7 @@ async fn main() {
     loop {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
-        drawer_wrapper(
-            &mut present_units,
-            &mut unit_map,
-            hex_size,
-            &terrain_map,
-            &cities_on_map,
-        );
+        drawer_wrapper(&mut present_units, &mut unit_map, hex_size, &cities_on_map);
         handle_player_input(
             &mut present_units,
             &mut selected_unit_index,
