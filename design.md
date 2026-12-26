@@ -1,9 +1,11 @@
 # design
 
 ## concept
+
 civilization building game, like freeciv
 
 but fixes all the problems i have with those, eg:
+
 - terrible language loading
 - bad normal-hexagon sprite options
 - no SI units
@@ -13,6 +15,7 @@ but fixes all the problems i have with those, eg:
 - intimidating UI for beginners
 
 and i want to add a lot of other stuff, eg
+
 - theming the UI (with TOML files)
 - community-sourced translations (with Fluent)
 - optimize for EASY moddability (eg say embed lua into it?)
@@ -28,21 +31,22 @@ and i want to add a lot of other stuff, eg
   - [x] unit pathfinding
   - [x] reworked map rendering
   - [x] unit combat
-  
+
 - [ ] game mechanics
   - [x] unit types
   - [ ] city founding
+    - [x] worklists
     - [ ] unit production
-  - [ ] worklists
   - [ ] border expansion
   - [ ] tech tree system
 
 - [ ] 🇵🇱 and extras
+  - [ ] game saving & loading
   - [ ] menus
   - [ ] custom seed inputs
   - [ ] custom shape inputs
-  - [ ] language support 
-  - [ ] clean UI 
+  - [ ] language support
+  - [ ] clean UI
   - [ ] themeable UI
   - [ ] distinct and readable sprites (eg use NATO military map symbols for military units)
   - [ ] potential lua modding????!!!??!?!??!?!

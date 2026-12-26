@@ -11,14 +11,14 @@ pub struct City {
 }
 
 pub fn handle_city_selection(
-    city_map: &mut [City],
+    present_cities: &mut [City],
     hex_size: f32,
     camera: &Camera2D,
     selected_city_index: &mut Option<usize>,
 ) {
     let clicked_hex =
         AxialCoord::pixel_to_axial(camera.screen_to_world(mouse_position().into()), hex_size);
-    for (index, city) in city_map.iter_mut().enumerate() {
+    for (index, city) in present_cities.iter_mut().enumerate() {
         if city.location == clicked_hex {
             println!("city stats: {:#?}", city);
             *selected_city_index = Some(index);
@@ -27,14 +27,21 @@ pub fn handle_city_selection(
     }
 }
 
-pub fn handle_city_deselection(city_map: &mut [City], selected_city_index: &mut Option<usize>) {
-    for (index, city) in city_map.iter_mut().enumerate() {
+pub fn handle_city_deselection(
+    present_cities: &mut [City],
+    selected_city_index: &mut Option<usize>,
+) {
+    for (index, city) in present_cities.iter_mut().enumerate() {
         if let Some(selected_city_index_unwrapped) = *selected_city_index
             && index != selected_city_index_unwrapped
         {
             city.is_selected = false;
         }
     }
+}
+
+pub fn force_deselect_city(present_cities: &mut [City], selected_city_index: &mut Option<usize>) {
+    present_cities[selected_city_index.unwrap()].is_selected = false;
 }
 
 pub fn add_to_worklist(city: &mut City) {
@@ -47,8 +54,8 @@ pub fn add_to_worklist(city: &mut City) {
     city.worklist.push(inserted_unit);
 }
 
-pub fn update_worklists(cities: &mut Vec<City>, units: &mut Vec<Unit>) {
-    for city in cities {
+pub fn update_worklists(present_cities: &mut Vec<City>, units: &mut Vec<Unit>) {
+    for city in present_cities {
         if !city.worklist.is_empty() && city.produced_prod_points >= city.worklist[0].build_cost {
             units.push(city.worklist[0]);
             city.produced_prod_points -= city.worklist[0].build_cost;
@@ -59,14 +66,10 @@ pub fn update_worklists(cities: &mut Vec<City>, units: &mut Vec<Unit>) {
     }
 }
 
-pub fn force_deselect_city(cities: &mut [City], selected_city_index: &mut Option<usize>) {
-    cities[selected_city_index.unwrap()].is_selected = false;
-}
-
 pub fn build_city(
     present_units: &mut Vec<Unit>,
     selected_unit_index: &mut Option<usize>,
-    cities: &mut Vec<City>,
+    present_cities: &mut Vec<City>,
 ) {
     let unit_in_question = present_units[selected_unit_index.unwrap()];
     if unit_in_question.type_of_unit == UnitType::CityFounder
@@ -76,7 +79,7 @@ pub fn build_city(
             "{:?}град",
             present_units[selected_unit_index.unwrap()].position
         );
-        cities.push(City {
+        present_cities.push(City {
             name: city_name,
             location: present_units[selected_unit_index.unwrap()].position,
             size: 1,

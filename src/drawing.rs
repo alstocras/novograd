@@ -35,11 +35,7 @@ pub fn draw_units(hex_size: f32, hex_border: f32, units: &[Unit]) {
                 Allegiance::Enemy => YELLOW,
             }
         };
-        let border_width: f32 = if unit.is_selected_for_drawing {
-            hex_border
-        } else {
-            0.0
-        };
+        let border_width: f32 = if unit.is_selected { hex_border } else { 0.0 };
         draw_hexagon(
             draw_position.x,
             draw_position.y,

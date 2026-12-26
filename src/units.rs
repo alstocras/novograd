@@ -5,7 +5,6 @@ pub enum Action {
     #[default]
     Idle,
     MoveUnit,
-    Selected,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
@@ -21,7 +20,7 @@ pub struct Unit {
     pub attack_power: f32,
     pub defence_power: f32,
     pub want_to_attack_tile: Option<AxialCoord>,
-    pub is_selected_for_drawing: bool,
+    pub is_selected: bool,
     pub type_of_unit: UnitType,
     pub build_cost: f32,
 }
@@ -48,13 +47,60 @@ pub enum UnitType {
     LightFastAttacker,
 }
 
-pub fn deselect_unit(present_units: &mut [Unit], selected_unit_index: &Option<usize>) {
-    present_units[selected_unit_index.unwrap()].active_action = Action::Idle;
-    present_units[selected_unit_index.unwrap()].is_selected_for_drawing = false;
-}
-
 pub fn make_unit_move(present_units: &mut [Unit], selected_unit_index: &Option<usize>) {
     present_units[selected_unit_index.unwrap()].active_action = Action::MoveUnit;
+}
+
+pub fn handle_unit_selection(
+    present_units: &mut [Unit],
+    hex_size: f32,
+    camera: &Camera2D,
+    selected_unit_index: &mut Option<usize>,
+) {
+    let clicked_hex: AxialCoord =
+        AxialCoord::pixel_to_axial(camera.screen_to_world(mouse_position().into()), hex_size);
+    for (index, unit) in present_units.iter_mut().enumerate() {
+        if unit.position == clicked_hex
+            && unit.allegiance == Allegiance::Player
+            && unit.active_action == Action::Idle
+        {
+            unit.is_selected = true;
+            *selected_unit_index = Some(index);
+            println!("selecting {:?}", unit);
+        }
+    }
+}
+
+pub fn handle_unit_deselection(
+    present_units: &mut [Unit],
+    selected_unit_index: &mut Option<usize>,
+) {
+    for (index, unit) in present_units.iter_mut().enumerate() {
+        if let Some(selected_unit_index_unwrapped) = selected_unit_index
+            && *selected_unit_index_unwrapped != index
+        {
+            unit.is_selected = false;
+        }
+    }
+}
+
+pub fn sync_index_and_bool(units: &mut [Unit], selected_unit_index: &mut Option<usize>) {
+    for (index, unit) in units.iter().enumerate() {
+        if unit.is_selected {
+            *selected_unit_index = Some(index);
+        }
+    }
+}
+
+pub fn update_unit_map(units: &mut [Unit], unit_map: &mut HashMap<AxialCoord, Unit>) {
+    for unit in units {
+        unit_map.insert(unit.position, *unit);
+    }
+}
+
+pub fn force_deselect_unit(units: &mut [Unit], selected_unit_index: &mut Option<usize>) {
+    units[selected_unit_index.unwrap()].is_selected = false;
+    units[selected_unit_index.unwrap()].active_action = Action::Idle;
 }
 
 impl Unit {

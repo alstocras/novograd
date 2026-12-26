@@ -1,13 +1,12 @@
-mod camera_manipulation;
+mod camera;
 mod cities;
 mod combat;
+mod drawing;
 mod helper_utils;
-mod hex_utils;
 mod input;
 mod movement;
 mod pathfinding;
 mod prelude;
-mod selection;
 mod terrain_gen;
 mod ui;
 mod units;
@@ -24,7 +23,6 @@ async fn main() {
     let mut selected_city_index: Option<usize> = None;
 
     // unit related stuff
-    let mut index_you_will_not_unselect: usize = 0;
     let mut present_units: Vec<Unit> = vec![
         Unit {
             position: AxialCoord::new(0, 0),
@@ -72,7 +70,7 @@ async fn main() {
 
     // hex related inits
     let hex_size: f32 = 40.0;
-    let hex_border: f32 = 5.0;
+    let hex_border: f32 = 3.0;
 
     // pathfinding related inits
     let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
@@ -84,9 +82,8 @@ async fn main() {
     loop {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
-        draw_terrain(hex_size, hex_border, &terrain_map);
-        draw_units(hex_size, hex_border, &present_units);
-        draw_cities(hex_size, hex_border, &present_cities);
+
+        update_unit_map(&mut present_units, &mut unit_map);
         handle_player_input(
             &mut present_units,
             &mut selected_unit_index,
@@ -96,15 +93,19 @@ async fn main() {
             hex_size,
             &camera,
         );
-        handle_unit_selection(
-            &mut present_units,
-            &mut selected_unit_index,
-            &mut pathfinding_checked_hexes,
-            &camera,
-            &mut index_you_will_not_unselect,
-            hex_size,
-        );
+        sync_index_and_bool(&mut present_units, &mut selected_unit_index);
         handle_city_deselection(&mut present_cities, &mut selected_city_index);
+        handle_unit_deselection(&mut present_units, &mut selected_unit_index);
+        attack_handler_wrapper(&mut present_units);
+
+        if prev_turn < turns_done {
+            update_worklists(&mut present_cities, &mut present_units);
+            prev_turn = turns_done;
+        }
+
+        draw_terrain(hex_size, hex_border, &terrain_map);
+        draw_units(hex_size, hex_border, &present_units);
+        draw_cities(hex_size, hex_border, &present_cities);
         handle_movement(
             &mut present_units,
             &camera,
@@ -113,16 +114,16 @@ async fn main() {
             &unit_map,
             &terrain_map,
         );
-        attack_handler_wrapper(&mut present_units);
-        if prev_turn < turns_done {
-            update_worklists(&mut present_cities, &mut present_units);
-            prev_turn = turns_done;
-        }
         end_drawing(&mut present_units, &mut unit_map);
 
         // ui
         // draw_ui();
-        let active_unit = present_units[selected_unit_index.unwrap()];
+        let active_unit: Unit;
+        if let Some(selected_unit_index_unwrapped) = selected_unit_index {
+            active_unit = present_units[selected_unit_index_unwrapped];
+        } else {
+            active_unit = present_units[0];
+        }
         let movement_points_label = format!("MP: {}", active_unit.movement_points);
         let turn_label = format!("turn {}", turns_done);
         let health_label = format!("health: {}", active_unit.health.round());

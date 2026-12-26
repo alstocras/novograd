@@ -34,8 +34,8 @@ pub fn find_path_and_move(
             let largest_diff = q_diff.max(r_diff).max(s_diff);
             let tile_cost = terrain.get(&neighbour);
 
-            let score: i32 = if let Some(tc) = tile_cost {
-                largest_diff + tc
+            let score: i32 = if let Some(tile_cost_unwrapped) = tile_cost {
+                largest_diff + tile_cost_unwrapped
             } else {
                 largest_diff + 1
             };
@@ -79,7 +79,7 @@ pub fn find_path_dry_run(
     let mut tiles_to_step_through: Vec<AxialCoord> = Vec::new();
     tiles_to_step_through.push(current_tile);
     let mut checks_done: u128 = 0;
-    if let std::collections::hash_map::Entry::Vacant(e) = paths_checked.entry(end_coord) {
+    if let std::collections::hash_map::Entry::Vacant(entry) = paths_checked.entry(end_coord) {
         while current_tile != end_coord {
             for neighbour_vector in neighbour_vectors {
                 let neighbour = AxialCoord::new(
@@ -101,8 +101,8 @@ pub fn find_path_dry_run(
                     let largest_diff = q_diff.max(r_diff).max(s_diff);
                     let tile_cost = terrain.get(&neighbour);
 
-                    let score: i32 = if let Some(tc) = tile_cost {
-                        largest_diff + tc
+                    let score: i32 = if let Some(terrain_cost_unwrapped) = tile_cost {
+                        largest_diff + terrain_cost_unwrapped
                     } else {
                         largest_diff + 1
                     };
@@ -124,7 +124,7 @@ pub fn find_path_dry_run(
             current_tile = best_tile;
             checks_done += 1;
         }
-        e.insert(tiles_to_step_through.clone());
+        entry.insert(tiles_to_step_through.clone());
         tiles_to_step_through
     } else {
         paths_checked.get(&end_coord).unwrap().clone().clone()
