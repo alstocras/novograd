@@ -45,6 +45,7 @@ and i want to add a lot of other stuff, eg
   - [ ] menus
   - [ ] custom seed inputs
   - [ ] custom shape inputs
+  - [ ] multilingual support
   - [ ] language support
   - [ ] clean UI
   - [ ] themeable UI
