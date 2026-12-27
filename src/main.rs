@@ -1,17 +1,16 @@
-mod camera_manipulation;
+mod camera;
+mod cities;
 mod combat;
+mod drawing;
 mod helper_utils;
-mod hex_utils;
 mod input;
 mod movement;
 mod pathfinding;
 mod prelude;
-mod selection;
 mod terrain_gen;
+mod ui;
 mod units;
 use prelude::*;
-
-// TODO: clean this mess of a main.rs up
 
 #[macroquad::main("Novograd")]
 async fn main() {
@@ -19,74 +18,46 @@ async fn main() {
     let mut unit_map: HashMap<AxialCoord, Unit> = HashMap::new();
     let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
 
+    // cities
+    let mut present_cities: Vec<City> = Vec::new();
+    let mut selected_city_index: Option<usize> = None;
+
     // unit related stuff
-    let mut index_you_will_not_unselect: usize = 0;
-    let mut present_units: Vec<Unit> = Vec::new();
-    present_units.push(Unit {
-        position: AxialCoord::new(0, 0),
-        movement_points: 5.0,
-        state: UnitState::Idle,
-        target_hex_if_moving: None,
-        active_action: Action::Idle,
-        health: 20.0,
-        allegiance: Allegiance::Player,
-        attack_power: 1.0,
-        defence_power: 10.0,
-        want_to_attack_tile: None,
-        is_selected_for_drawing: false,
-        type_of_unit: UnitType::BigArmourDefender,
-        max_movement_points: 5.0,
-    });
-    present_units.push(Unit {
-        position: AxialCoord::new(0, 1),
-        movement_points: 5.0,
-        state: UnitState::Idle,
-        target_hex_if_moving: None,
-        active_action: Action::Idle,
-        health: 20.0,
-        allegiance: Allegiance::Player,
-        attack_power: 10.0,
-        defence_power: 1.0,
-        want_to_attack_tile: None,
-        is_selected_for_drawing: false,
-        type_of_unit: UnitType::LightFastAttacker,
-        max_movement_points: 5.0,
-    });
-    present_units.push(Unit {
-        position: AxialCoord::new(0, 2),
-        movement_points: 5.0,
-        state: UnitState::Idle,
-        target_hex_if_moving: None,
-        active_action: Action::Idle,
-        health: 20.0,
-        allegiance: Allegiance::Player,
-        attack_power: 10.0,
-        defence_power: 1.0,
-        want_to_attack_tile: None,
-        is_selected_for_drawing: false,
-        type_of_unit: UnitType::CityFounder,
-        max_movement_points: 5.0,
-    });
-    present_units.push(Unit {
-        position: AxialCoord::new(1, 0),
-        movement_points: 5.0,
-        state: UnitState::Idle,
-        target_hex_if_moving: None,
-        active_action: Action::Idle,
-        health: 5.0,
-        allegiance: Allegiance::Enemy,
-        attack_power: 1.0,
-        defence_power: 1.0,
-        want_to_attack_tile: None,
-        is_selected_for_drawing: false,
-        type_of_unit: UnitType::LightFastAttacker,
-        max_movement_points: 5.0,
-    });
+    let mut present_units: Vec<Unit> = vec![
+        Unit {
+            position: AxialCoord::new(0, 0),
+            movement_points: 5.0,
+            allegiance: Allegiance::Player,
+            type_of_unit: UnitType::BigArmourDefender,
+            ..Default::default()
+        },
+        Unit {
+            position: AxialCoord::new(0, 1),
+            movement_points: 5.0,
+            allegiance: Allegiance::Player,
+            type_of_unit: UnitType::LightFastAttacker,
+            ..Default::default()
+        },
+        Unit {
+            position: AxialCoord::new(0, 2),
+            movement_points: 5.0,
+            allegiance: Allegiance::Player,
+            type_of_unit: UnitType::CityFounder,
+            ..Default::default()
+        },
+        Unit {
+            position: AxialCoord::new(1, 0),
+            movement_points: 5.0,
+            allegiance: Allegiance::Enemy,
+            type_of_unit: UnitType::LightFastAttacker,
+            ..Default::default()
+        },
+    ];
     let mut selected_unit_index: Option<usize> = None;
 
     // modify units
     for unit in &mut present_units {
-        init_unit_based_on_type(unit);
+        unit.init_unit_based_on_type();
     }
 
     // camera inits
@@ -99,33 +70,41 @@ async fn main() {
 
     // hex related inits
     let hex_size: f32 = 40.0;
-    let grid_start: Vec2 = Vec2::new(0.0, 0.0);
+    let hex_border: f32 = 3.0;
 
     // pathfinding related inits
     let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
 
     // game related inits
     let mut turns_done: u64 = 0;
+    let mut prev_turn: u64 = turns_done;
 
     loop {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
-        unit_drawer_wrapper(
-            &mut present_units,
-            &mut unit_map,
-            grid_start,
-            hex_size,
-            &terrain_map,
-        );
-        handle_player_input(&mut present_units, selected_unit_index, &mut turns_done);
-        handle_unit_selection(
+
+        update_unit_map(&mut present_units, &mut unit_map);
+        handle_player_input(
             &mut present_units,
             &mut selected_unit_index,
-            &mut pathfinding_checked_hexes,
-            &camera,
-            &mut index_you_will_not_unselect,
+            &mut selected_city_index,
+            &mut turns_done,
+            &mut present_cities,
             hex_size,
+            &camera,
         );
+        sync_index_and_bool(&mut present_units, &mut selected_unit_index);
+        handle_city_deselection(&mut present_cities, &mut selected_city_index);
+        handle_unit_deselection(&mut present_units, &mut selected_unit_index);
+
+        if prev_turn < turns_done {
+            update_worklists(&mut present_cities, &mut present_units);
+            prev_turn = turns_done;
+        }
+
+        draw_terrain(hex_size, hex_border, &terrain_map);
+        draw_units(hex_size, hex_border, &present_units);
+        draw_cities(hex_size, hex_border, &present_cities);
         handle_movement(
             &mut present_units,
             &camera,
@@ -133,30 +112,27 @@ async fn main() {
             hex_size,
             &unit_map,
             &terrain_map,
-            &grid_start,
         );
         attack_handler_wrapper(&mut present_units);
-        end_game_drawing_segment(&mut present_units, &mut unit_map);
+        end_drawing(&mut present_units, &mut unit_map);
 
         // ui
-        let movement_points_label = format!(
-            "MP: {}",
-            present_units[selected_unit_index.unwrap()].movement_points
-        );
-        let _movement_points_label_dimen = measure_text(&movement_points_label, None, 50, 1.0);
-
+        // draw_ui();
+        let active_unit: Unit;
+        if let Some(selected_unit_index_unwrapped) = selected_unit_index {
+            active_unit = present_units[selected_unit_index_unwrapped];
+        } else {
+            active_unit = present_units[0];
+        }
+        let movement_points_label = format!("MP: {}", active_unit.movement_points);
         let turn_label = format!("turn {}", turns_done);
-        let _turn_label_dimen = measure_text(&turn_label, None, 50, 1.0);
-
-        let health_label = format!(
-            "health: {}",
-            present_units[selected_unit_index.unwrap()].health.round()
-        );
-        let _health_label_dimen = measure_text(&health_label, None, 50, 1.0);
+        let health_label = format!("health: {}", active_unit.health.round());
+        let type_label = format!("{:?}", active_unit.type_of_unit);
 
         draw_text(&movement_points_label, 400.0, 400.0, 50.0, WHITE);
-        draw_text(&turn_label, 400.0, 300.0, 50.0, WHITE);
-        draw_text(&health_label, 400.0, 200.0, 50.0, WHITE);
+        draw_text(&turn_label, 400.0, 350.0, 50.0, WHITE);
+        draw_text(&health_label, 400.0, 300.0, 50.0, WHITE);
+        draw_text(&type_label, 400.0, 250.0, 50.0, WHITE);
 
         next_frame().await
     }
