@@ -1,15 +1,63 @@
 use crate::prelude::*;
 
-pub fn draw_ui() {
-    let width: f32 = screen_width();
-    let height: f32 = 100.0;
+pub struct Palette {
+    pub base: Color,
+    pub text: Color,
+}
 
-    // base bottom rectangle
-    draw_rectangle(
-        0.0,
-        screen_height() - height,
-        width,
-        height,
-        Color::from_hex(0x24273a),
-    )
+impl Palette {
+    pub const MACCHIATO: Self = Self {
+        base: Color::from_hex(0x24273a),
+        text: Color::from_hex(0xcad3f5),
+    };
+}
+
+pub fn draw_unit_ui(selected_unit_index: &Option<usize>, present_units: &[Unit]) {
+    if let Some(index_unwrapped) = selected_unit_index {
+        let active_unit = present_units[*index_unwrapped];
+
+        let movement_points_label = format!("MP: {}", active_unit.movement_points);
+        let mp_dimensions = measure_text(&movement_points_label, None, 40, 1.0);
+
+        let health_label = format!("HP: {}", active_unit.health.round());
+        let hp_dimensions = measure_text(&health_label, None, 40, 1.0);
+
+        let type_label = format!("{:?}", active_unit.type_of_unit);
+        let tl_dimensions = measure_text(&type_label, None, 40, 1.0);
+
+        let bg_width: f32 = screen_width();
+        let bg_height: f32 = mp_dimensions.height * 2.0;
+
+        // base bottom rectangle
+        draw_rectangle(
+            0.0,
+            screen_height() - bg_height,
+            bg_width,
+            bg_height,
+            Palette::MACCHIATO.base,
+        );
+
+        // unit-related info
+        draw_text(
+            &movement_points_label,
+            10.0,
+            screen_height() - bg_height + mp_dimensions.height + 10.0,
+            40.0,
+            Palette::MACCHIATO.text,
+        );
+        draw_text(
+            &health_label,
+            bg_width / 3.0 - hp_dimensions.width / 2.0,
+            screen_height() - bg_height + hp_dimensions.height + 10.0,
+            40.0,
+            Palette::MACCHIATO.text,
+        );
+        draw_text(
+            &type_label,
+            bg_width - tl_dimensions.width - 10.0,
+            screen_height() - bg_height + tl_dimensions.height,
+            40.0,
+            Palette::MACCHIATO.text,
+        );
+    }
 }

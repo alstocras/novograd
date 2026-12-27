@@ -117,22 +117,7 @@ async fn main() {
         end_drawing(&mut present_units, &mut unit_map);
 
         // ui
-        // draw_ui();
-        let active_unit: Unit;
-        if let Some(selected_unit_index_unwrapped) = selected_unit_index {
-            active_unit = present_units[selected_unit_index_unwrapped];
-        } else {
-            active_unit = present_units[0];
-        }
-        let movement_points_label = format!("MP: {}", active_unit.movement_points);
-        let turn_label = format!("turn {}", turns_done);
-        let health_label = format!("health: {}", active_unit.health.round());
-        let type_label = format!("{:?}", active_unit.type_of_unit);
-
-        draw_text(&movement_points_label, 400.0, 400.0, 50.0, WHITE);
-        draw_text(&turn_label, 400.0, 350.0, 50.0, WHITE);
-        draw_text(&health_label, 400.0, 300.0, 50.0, WHITE);
-        draw_text(&type_label, 400.0, 250.0, 50.0, WHITE);
+        draw_unit_ui(&selected_unit_index, &present_units);
 
         next_frame().await
     }
