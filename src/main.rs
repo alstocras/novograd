@@ -96,7 +96,6 @@ async fn main() {
         sync_index_and_bool(&mut present_units, &mut selected_unit_index);
         handle_city_deselection(&mut present_cities, &mut selected_city_index);
         handle_unit_deselection(&mut present_units, &mut selected_unit_index);
-        attack_handler_wrapper(&mut present_units);
 
         if prev_turn < turns_done {
             update_worklists(&mut present_cities, &mut present_units);
@@ -114,6 +113,7 @@ async fn main() {
             &unit_map,
             &terrain_map,
         );
+        attack_handler_wrapper(&mut present_units);
         end_drawing(&mut present_units, &mut unit_map);
 
         // ui
