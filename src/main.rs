@@ -93,7 +93,6 @@ async fn main() {
             hex_size,
             &camera,
         );
-        sync_index_and_bool(&mut present_units, &mut selected_unit_index);
         handle_city_deselection(&mut present_cities, &mut selected_city_index);
         handle_unit_deselection(&mut present_units, &mut selected_unit_index);
 
@@ -115,6 +114,7 @@ async fn main() {
         );
         attack_handler_wrapper(&mut present_units);
         end_drawing(&mut present_units, &mut unit_map);
+        sync_index_and_bool(&mut present_units, &mut selected_unit_index);
 
         // ui
         draw_unit_ui(&selected_unit_index, &present_units);

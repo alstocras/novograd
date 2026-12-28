@@ -80,6 +80,7 @@ pub fn handle_unit_deselection(
             && *selected_unit_index_unwrapped != index
         {
             unit.is_selected = false;
+            *selected_unit_index = None;
         }
     }
 }
@@ -101,6 +102,7 @@ pub fn update_unit_map(units: &mut [Unit], unit_map: &mut HashMap<AxialCoord, Un
 pub fn force_deselect_unit(units: &mut [Unit], selected_unit_index: &mut Option<usize>) {
     units[selected_unit_index.unwrap()].is_selected = false;
     units[selected_unit_index.unwrap()].active_action = Action::Idle;
+    *selected_unit_index = None;
 }
 
 impl Unit {

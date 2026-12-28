@@ -60,5 +60,10 @@ pub fn draw_unit_ui(selected_unit_index: &Option<usize>, present_units: &[Unit])
             40.0,
             theme.text,
         );
+    } else {
     }
+}
+
+pub fn draw_city_ui(present_cities: &[City], selected_city_index: &Option<usize>) {
+    if let Some(city_index) = selected_city_index {}
 }
