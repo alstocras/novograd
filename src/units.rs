@@ -80,7 +80,6 @@ pub fn handle_unit_deselection(
             && *selected_unit_index_unwrapped != index
         {
             unit.is_selected = false;
-            *selected_unit_index = None;
         }
     }
 }
