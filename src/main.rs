@@ -79,6 +79,9 @@ async fn main() {
     let mut turns_done: u64 = 0;
     let mut prev_turn: u64 = turns_done;
 
+    // ui related
+    let colour_palette: Palette = Palette::MACCHIATO;
+
     loop {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
@@ -117,7 +120,8 @@ async fn main() {
         sync_index_and_bool(&mut present_units, &mut selected_unit_index);
 
         // ui
-        draw_unit_ui(&selected_unit_index, &present_units);
+        draw_main_ui(turns_done, &colour_palette);
+        draw_unit_ui(&selected_unit_index, &present_units, &colour_palette);
 
         next_frame().await
     }

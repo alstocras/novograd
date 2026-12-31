@@ -12,9 +12,8 @@ impl Palette {
     };
 }
 
-pub fn draw_unit_ui(selected_unit_index: &Option<usize>, present_units: &[Unit]) {
+pub fn draw_unit_ui(selected_unit_index: &Option<usize>, present_units: &[Unit], theme: &Palette) {
     if let Some(index_unwrapped) = selected_unit_index {
-        let theme = Palette::MACCHIATO;
         let active_unit = present_units[*index_unwrapped];
 
         let movement_points_label = format!("MP: {}", active_unit.movement_points);
@@ -60,8 +59,30 @@ pub fn draw_unit_ui(selected_unit_index: &Option<usize>, present_units: &[Unit])
             40.0,
             theme.text,
         );
-    } else {
     }
+}
+
+pub fn draw_main_ui(turns_done: u64, theme: &Palette) {
+    let turns_label = format!("T{}", turns_done);
+    let turns_dimen = measure_text(&turns_label, None, 60, 1.0);
+
+    // main sidebar
+    draw_rectangle(
+        0.0,
+        0.0,
+        turns_dimen.width + 20.0,
+        screen_height(),
+        theme.base,
+    );
+
+    // actual info
+    draw_text(
+        &turns_label,
+        10.0,
+        10.0 + turns_dimen.height,
+        60.0,
+        theme.text,
+    );
 }
 
 pub fn draw_city_ui(present_cities: &[City], selected_city_index: &Option<usize>) {
