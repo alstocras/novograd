@@ -37,7 +37,24 @@ pub fn handle_player_input(
         handle_unit_selection(present_units, hex_size, camera, selected_unit_index);
     }
 
+    if is_key_pressed(KeyCode::C) && selected_city_index.is_some() {
+        add_to_worklist(
+            &mut present_cities[selected_city_index.unwrap()],
+            UnitType::CityFounder,
+        );
+    }
+
     if is_key_pressed(KeyCode::A) && selected_city_index.is_some() {
-        add_to_worklist(&mut present_cities[selected_city_index.unwrap()]);
+        add_to_worklist(
+            &mut present_cities[selected_city_index.unwrap()],
+            UnitType::BigArmourDefender,
+        );
+    }
+
+    if is_key_pressed(KeyCode::L) && selected_city_index.is_some() {
+        add_to_worklist(
+            &mut present_cities[selected_city_index.unwrap()],
+            UnitType::LightFastAttacker,
+        );
     }
 }

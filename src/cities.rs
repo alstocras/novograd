@@ -44,10 +44,10 @@ pub fn force_deselect_city(present_cities: &mut [City], selected_city_index: &mu
     present_cities[selected_city_index.unwrap()].is_selected = false;
 }
 
-pub fn add_to_worklist(city: &mut City) {
+pub fn add_to_worklist(city: &mut City, type_of_unit: UnitType) {
     let mut inserted_unit: Unit = Unit {
         position: city.location,
-        type_of_unit: UnitType::CityFounder,
+        type_of_unit,
         ..Default::default()
     };
     inserted_unit.init_unit_based_on_type();
