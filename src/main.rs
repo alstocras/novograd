@@ -79,6 +79,9 @@ async fn main() {
     let mut turns_done: u64 = 0;
     let mut prev_turn: u64 = turns_done;
 
+    // ui related
+    let colour_palette: Palette = Palette::MACCHIATO;
+
     loop {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
@@ -93,7 +96,6 @@ async fn main() {
             hex_size,
             &camera,
         );
-        sync_index_and_bool(&mut present_units, &mut selected_unit_index);
         handle_city_deselection(&mut present_cities, &mut selected_city_index);
         handle_unit_deselection(&mut present_units, &mut selected_unit_index);
 
@@ -115,24 +117,11 @@ async fn main() {
         );
         attack_handler_wrapper(&mut present_units);
         end_drawing(&mut present_units, &mut unit_map);
+        sync_index_and_bool(&mut present_units, &mut selected_unit_index);
 
         // ui
-        // draw_ui();
-        let active_unit: Unit;
-        if let Some(selected_unit_index_unwrapped) = selected_unit_index {
-            active_unit = present_units[selected_unit_index_unwrapped];
-        } else {
-            active_unit = present_units[0];
-        }
-        let movement_points_label = format!("MP: {}", active_unit.movement_points);
-        let turn_label = format!("turn {}", turns_done);
-        let health_label = format!("health: {}", active_unit.health.round());
-        let type_label = format!("{:?}", active_unit.type_of_unit);
-
-        draw_text(&movement_points_label, 400.0, 400.0, 50.0, WHITE);
-        draw_text(&turn_label, 400.0, 350.0, 50.0, WHITE);
-        draw_text(&health_label, 400.0, 300.0, 50.0, WHITE);
-        draw_text(&type_label, 400.0, 250.0, 50.0, WHITE);
+        draw_main_ui(turns_done, &colour_palette);
+        draw_unit_ui(&selected_unit_index, &present_units, &colour_palette);
 
         next_frame().await
     }
