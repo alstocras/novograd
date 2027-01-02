@@ -88,7 +88,7 @@ async fn main() {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
 
-        calculate_city_borders(&present_cities, &mut control_map);
+        calculate_city_borders(&present_cities, &mut control_map, hex_size);
         update_unit_map(&mut present_units, &mut unit_map);
         handle_player_input(
             &mut present_units,

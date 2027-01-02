@@ -18,7 +18,7 @@ pub fn handle_movement(
                 mouse_pos_unprojected.x, mouse_pos_unprojected.y
             );
             let clicked_hex = AxialCoord::pixel_to_axial(
-                Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
+                vec2(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                 hex_size,
             );
             if !(unit_map.contains_key(&clicked_hex)
@@ -60,7 +60,7 @@ pub fn handle_movement(
                 let mut points_to_draw_through: Vec<Vec2> = Vec::new();
                 let coords_to_draw: Vec<AxialCoord> = find_path_dry_run(
                     AxialCoord::pixel_to_axial(
-                        Vec2::new(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
+                        vec2(mouse_pos_unprojected.x, mouse_pos_unprojected.y),
                         hex_size,
                     ),
                     terrain_map,

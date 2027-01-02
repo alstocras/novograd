@@ -28,17 +28,13 @@ pub fn draw_borders(hex_size: f32, hex_border: f32, control_map: &HashMap<AxialC
             Allegiance::Player => Color::from_rgba(255, 0, 0, 25),
             Allegiance::Enemy => Color::from_rgba(255, 255, 0, 25),
         };
-        let border_colour: Color = match allegiance {
-            Allegiance::Player => RED,
-            Allegiance::Enemy => YELLOW,
-        };
         draw_hexagon(
             draw_coordinate.x,
             draw_coordinate.y,
             hex_size - hex_border,
-            hex_border,
+            0.0,
             false,
-            border_colour,
+            WHITE,
             fill_colour,
         );
     }
@@ -144,7 +140,7 @@ impl AxialCoord {
         cart_x *= hex_size;
         cart_y *= hex_size;
 
-        Vec2::new(cart_x, cart_y)
+        vec2(cart_x, cart_y)
     }
 
     pub fn pixel_to_axial(pixel: Vec2, hex_size: f32) -> AxialCoord {
