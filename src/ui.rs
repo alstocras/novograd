@@ -84,7 +84,3 @@ pub fn draw_main_ui(turns_done: u64, theme: &Palette) {
         theme.text,
     );
 }
-
-pub fn draw_city_ui(present_cities: &[City], selected_city_index: &Option<usize>) {
-    if let Some(city_index) = selected_city_index {}
-}

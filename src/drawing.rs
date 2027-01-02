@@ -43,7 +43,7 @@ pub fn draw_zoomed_out_borders(
         );
     }
 }
-pub fn draw_borders(hex_size: f32, hex_border: f32, control_map: &HashMap<AxialCoord, Allegiance>) {
+pub fn draw_borders(hex_size: f32, control_map: &HashMap<AxialCoord, Allegiance>) {
     let neighbour_vectors: [AxialCoord; 6] = [
         AxialCoord::new(1, 0),
         AxialCoord::new(0, 1),

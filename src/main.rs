@@ -66,7 +66,7 @@ async fn main() {
     let mut camera: Camera2D = Camera2D::default();
     let mut camera_position: Vec2 = Vec2::ZERO;
     let mut camera_zoom: f32 = 1.0;
-    let mut minimum_zoom_to_sphere = 0.326902;
+    let minimum_zoom_to_sphere = 0.326902;
 
     // building the map
     fill_terrain_procedurally(&mut terrain_map, 18710318);
@@ -89,7 +89,7 @@ async fn main() {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
 
-        calculate_city_borders(&present_cities, &mut control_map, hex_size);
+        calculate_city_borders(&present_cities, &mut control_map);
         update_unit_map(&mut present_units, &mut unit_map);
         handle_player_input(
             &mut present_units,
@@ -114,7 +114,7 @@ async fn main() {
         if camera_zoom <= minimum_zoom_to_sphere {
             draw_zoomed_out_borders(hex_size, hex_border, &control_map);
         } else {
-            draw_borders(hex_size, hex_border, &control_map);
+            draw_borders(hex_size, &control_map);
         }
         handle_movement(
             &mut present_units,
