@@ -37,9 +37,9 @@ and i want to add a lot of other stuff, eg
   - [x] cities
     - [x] worklists
     - [x] unit production
-  - [ ] border expansion
-  - [ ] tech tree system
+  - [x] border
   - [ ] fog of war
+  - [ ] tech tree system
 
 - [ ] 🇵🇱 and extras
   - [ ] in-game tutorial
