@@ -39,6 +39,7 @@ and i want to add a lot of other stuff, eg
     - [x] unit production
   - [ ] border expansion
   - [ ] tech tree system
+  - [ ] fog of war
 
 - [ ] 🇵🇱 and extras
   - [ ] in-game tutorial
@@ -54,7 +55,7 @@ and i want to add a lot of other stuff, eg
   - [ ] potential lua modding????!!!??!?!??!?!
 
 - [ ] hard late stuff
-  - [ ] map put on a globe and territory solid blocks
+  - [ ] map put on a globe when zoomed out
   - [ ] you need to assemble factories and plan out each city, like a mini factory management game per city
   - [ ] play against AI
   - [ ] multiplayer

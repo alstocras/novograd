@@ -21,13 +21,16 @@ pub fn draw_terrain(hex_size: f32, hex_border: f32, terrain_map: &HashMap<AxialC
     }
 }
 
-pub fn draw_borders(hex_size: f32, hex_border: f32, control_map: &HashMap<AxialCoord, Allegiance>) {
-    // shading
+pub fn draw_zoomed_out_borders(
+    hex_size: f32,
+    hex_border: f32,
+    control_map: &HashMap<AxialCoord, Allegiance>,
+) {
     for (coordinate, allegiance) in control_map.iter() {
         let draw_coordinate = coordinate.axial_to_pixel(hex_size);
         let fill_colour: Color = match allegiance {
-            Allegiance::Player => Color::from_rgba(255, 0, 0, 25),
-            Allegiance::Enemy => Color::from_rgba(255, 255, 0, 25),
+            Allegiance::Player => RED,
+            Allegiance::Enemy => YELLOW,
         };
         draw_hexagon(
             draw_coordinate.x,
@@ -39,7 +42,8 @@ pub fn draw_borders(hex_size: f32, hex_border: f32, control_map: &HashMap<AxialC
             fill_colour,
         );
     }
-    // borders
+}
+pub fn draw_borders(hex_size: f32, hex_border: f32, control_map: &HashMap<AxialCoord, Allegiance>) {
     let neighbour_vectors: [AxialCoord; 6] = [
         AxialCoord::new(1, 0),
         AxialCoord::new(0, 1),
