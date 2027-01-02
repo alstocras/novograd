@@ -1,3 +1,4 @@
+mod borders;
 mod camera;
 mod cities;
 mod combat;
@@ -17,6 +18,7 @@ async fn main() {
     // maps
     let mut unit_map: HashMap<AxialCoord, Unit> = HashMap::new();
     let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
+    let mut control_map: HashMap<AxialCoord, Allegiance> = HashMap::new();
 
     // cities
     let mut present_cities: Vec<City> = Vec::new();
@@ -64,13 +66,14 @@ async fn main() {
     let mut camera: Camera2D = Camera2D::default();
     let mut camera_position: Vec2 = Vec2::ZERO;
     let mut camera_zoom: f32 = 1.0;
+    let minimum_zoom_to_sphere = 0.326902;
 
     // building the map
     fill_terrain_procedurally(&mut terrain_map, 18710318);
 
     // hex related inits
     let hex_size: f32 = 40.0;
-    let hex_border: f32 = 3.0;
+    let hex_border: f32 = 2.0;
 
     // pathfinding related inits
     let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
@@ -86,6 +89,7 @@ async fn main() {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
 
+        calculate_city_borders(&present_cities, &mut control_map);
         update_unit_map(&mut present_units, &mut unit_map);
         handle_player_input(
             &mut present_units,
@@ -107,6 +111,11 @@ async fn main() {
         draw_terrain(hex_size, hex_border, &terrain_map);
         draw_units(hex_size, hex_border, &present_units);
         draw_cities(hex_size, hex_border, &present_cities);
+        if camera_zoom <= minimum_zoom_to_sphere {
+            draw_zoomed_out_borders(hex_size, hex_border, &control_map);
+        } else {
+            draw_borders(hex_size, &control_map);
+        }
         handle_movement(
             &mut present_units,
             &camera,

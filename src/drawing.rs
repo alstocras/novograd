@@ -10,7 +10,6 @@ pub fn draw_terrain(hex_size: f32, hex_border: f32, terrain_map: &HashMap<AxialC
             _ => GREEN,
         };
         draw_hexagon(
-            // mountains
             draw_coordinate.x,
             draw_coordinate.y,
             hex_size - hex_border,
@@ -19,6 +18,73 @@ pub fn draw_terrain(hex_size: f32, hex_border: f32, terrain_map: &HashMap<AxialC
             WHITE,
             colour_of_terrain,
         );
+    }
+}
+
+pub fn draw_zoomed_out_borders(
+    hex_size: f32,
+    hex_border: f32,
+    control_map: &HashMap<AxialCoord, Allegiance>,
+) {
+    for (coordinate, allegiance) in control_map.iter() {
+        let draw_coordinate = coordinate.axial_to_pixel(hex_size);
+        let fill_colour: Color = match allegiance {
+            Allegiance::Player => RED,
+            Allegiance::Enemy => YELLOW,
+        };
+        draw_hexagon(
+            draw_coordinate.x,
+            draw_coordinate.y,
+            hex_size - hex_border,
+            0.0,
+            false,
+            WHITE,
+            fill_colour,
+        );
+    }
+}
+pub fn draw_borders(hex_size: f32, control_map: &HashMap<AxialCoord, Allegiance>) {
+    let neighbour_vectors: [AxialCoord; 6] = [
+        AxialCoord::new(1, 0),
+        AxialCoord::new(0, 1),
+        AxialCoord::new(-1, 1),
+        AxialCoord::new(-1, 0),
+        AxialCoord::new(0, -1),
+        AxialCoord::new(1, -1),
+    ];
+    let corner_directions: [Vec2; 6] = [
+        vec2(1.0, 0.0),
+        vec2(0.5, 0.866),
+        vec2(-0.5, 0.866),
+        vec2(-1.0, 0.0),
+        vec2(-0.5, -0.866),
+        vec2(0.5, -0.866),
+    ];
+    for (coordinate, allegiance) in control_map.iter() {
+        for (index, neighbour_vector) in neighbour_vectors.iter().enumerate() {
+            let neighbour = AxialCoord::new(
+                coordinate.q + neighbour_vector.q,
+                coordinate.r + neighbour_vector.r,
+            );
+
+            if Some(allegiance) != control_map.get(&neighbour) {
+                let centre: AxialCoord = *coordinate;
+                let inset_size = hex_size;
+                let draw_point_a =
+                    centre.axial_to_pixel(hex_size) + corner_directions[index] * inset_size;
+                let draw_point_b = centre.axial_to_pixel(hex_size)
+                    + corner_directions[(index + 1) % 6] * inset_size;
+                draw_line(
+                    draw_point_a.x,
+                    draw_point_a.y,
+                    draw_point_b.x,
+                    draw_point_b.y,
+                    4.0,
+                    RED,
+                );
+                draw_circle(draw_point_a.x, draw_point_a.y, 2.0, RED);
+            }
+        }
     }
 }
 
@@ -122,7 +188,7 @@ impl AxialCoord {
         cart_x *= hex_size;
         cart_y *= hex_size;
 
-        Vec2::new(cart_x, cart_y)
+        vec2(cart_x, cart_y)
     }
 
     pub fn pixel_to_axial(pixel: Vec2, hex_size: f32) -> AxialCoord {
