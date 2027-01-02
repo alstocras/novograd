@@ -41,6 +41,7 @@ and i want to add a lot of other stuff, eg
   - [ ] tech tree system
 
 - [ ] 🇵🇱 and extras
+  - [ ] in-game tutorial
   - [ ] game saving & loading
   - [ ] menus
   - [ ] custom seed inputs

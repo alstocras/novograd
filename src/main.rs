@@ -1,3 +1,4 @@
+mod borders;
 mod camera;
 mod cities;
 mod combat;
@@ -17,6 +18,7 @@ async fn main() {
     // maps
     let mut unit_map: HashMap<AxialCoord, Unit> = HashMap::new();
     let mut terrain_map: HashMap<AxialCoord, i32> = HashMap::new();
+    let mut control_map: HashMap<AxialCoord, Allegiance> = HashMap::new();
 
     // cities
     let mut present_cities: Vec<City> = Vec::new();
@@ -86,6 +88,7 @@ async fn main() {
         camera_handler_wrapper(&mut camera_position, &mut camera_zoom, &mut camera);
         set_camera(&camera);
 
+        calculate_city_borders(&present_cities, &mut control_map);
         update_unit_map(&mut present_units, &mut unit_map);
         handle_player_input(
             &mut present_units,
@@ -105,6 +108,7 @@ async fn main() {
         }
 
         draw_terrain(hex_size, hex_border, &terrain_map);
+        draw_borders(hex_size, hex_border, &control_map);
         draw_units(hex_size, hex_border, &present_units);
         draw_cities(hex_size, hex_border, &present_cities);
         handle_movement(
