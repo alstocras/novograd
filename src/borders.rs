@@ -16,7 +16,9 @@ pub fn calculate_city_borders(cities: &[City], control_map: &mut HashMap<AxialCo
             let neighbour =
                 AxialCoord::new(centre.q + neighbour_vector.q, centre.r + neighbour_vector.r);
 
-            control_map.insert(neighbour, Allegiance::Player);
+            if control_map.get(&neighbour).is_none() {
+                control_map.insert(neighbour, Allegiance::Player);
+            }
         }
     }
 }
