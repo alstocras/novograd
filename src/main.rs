@@ -72,7 +72,7 @@ async fn main() {
 
     // hex related inits
     let hex_size: f32 = 40.0;
-    let hex_border: f32 = 3.0;
+    let hex_border: f32 = 2.0;
 
     // pathfinding related inits
     let mut pathfinding_checked_hexes: HashMap<AxialCoord, Vec<AxialCoord>> = HashMap::new();
@@ -108,9 +108,9 @@ async fn main() {
         }
 
         draw_terrain(hex_size, hex_border, &terrain_map);
-        draw_borders(hex_size, hex_border, &control_map);
         draw_units(hex_size, hex_border, &present_units);
         draw_cities(hex_size, hex_border, &present_cities);
+        draw_borders(hex_size, hex_border, &control_map);
         handle_movement(
             &mut present_units,
             &camera,
