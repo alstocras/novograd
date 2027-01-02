@@ -24,18 +24,22 @@ pub fn draw_terrain(hex_size: f32, hex_border: f32, terrain_map: &HashMap<AxialC
 pub fn draw_borders(hex_size: f32, hex_border: f32, control_map: &HashMap<AxialCoord, Allegiance>) {
     for (coordinate, allegiance) in control_map.iter() {
         let draw_coordinate = coordinate.axial_to_pixel(hex_size);
-        let colour_to_draw: Color = match allegiance {
-            Allegiance::Player => Color::from_rgba(255, 0, 0, 150),
-            Allegiance::Enemy => Color::from_rgba(255, 255, 0, 150),
+        let fill_colour: Color = match allegiance {
+            Allegiance::Player => Color::from_rgba(255, 0, 0, 25),
+            Allegiance::Enemy => Color::from_rgba(255, 255, 0, 25),
+        };
+        let border_colour: Color = match allegiance {
+            Allegiance::Player => RED,
+            Allegiance::Enemy => YELLOW,
         };
         draw_hexagon(
             draw_coordinate.x,
             draw_coordinate.y,
             hex_size - hex_border,
-            0.0,
+            hex_border,
             false,
-            WHITE,
-            colour_to_draw,
+            border_colour,
+            fill_colour,
         );
     }
 }

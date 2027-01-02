@@ -54,6 +54,7 @@ and i want to add a lot of other stuff, eg
   - [ ] potential lua modding????!!!??!?!??!?!
 
 - [ ] hard late stuff
+  - [ ] map put on a globe and territory solid blocks
   - [ ] you need to assemble factories and plan out each city, like a mini factory management game per city
   - [ ] play against AI
   - [ ] multiplayer
